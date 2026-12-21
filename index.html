@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#173b4b" />
+  <meta name="description" content="마음에 머무는 생각을 종이에 적고, 접고, 바람에 맡겨보세요." />
+  <title>바람에게 — 생각을 떠나보내는 작은 의식</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #f8f5ee;
+      --muted: rgba(248,245,238,.76);
+      --deep: #173b4b;
+      --paper: #fbf8ef;
+      --paper-ink: #34434a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+      background: var(--deep);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .scene {
+      position: relative;
+      min-height: 100svh;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(28px, env(safe-area-inset-top)) clamp(22px, 5vw, 64px) max(26px, env(safe-area-inset-bottom));
+      background: #234d5d;
+    }
+    .scene::before {
+      content: "";
+      position: absolute; inset: 0; z-index: -2;
+      background-image: var(--scene-image);
+      background-size: cover;
+      background-position: center 54%;
+      transform: scale(1.025);
+      transition: opacity .7s ease, background-image .7s ease;
+      animation: breathe 24s ease-in-out infinite alternate;
+    }
+    .scene::after {
+      content: "";
+      position: absolute; inset: 0; z-index: -1;
+      background:
+        linear-gradient(180deg, rgba(10,30,39,.42) 0%, rgba(10,30,39,.06) 36%, rgba(8,28,38,.20) 58%, rgba(7,27,37,.78) 100%),
+        linear-gradient(90deg, rgba(7,28,38,.24), transparent 75%);
+    }
+    @keyframes breathe { from { transform: scale(1.025) translateY(0); } to { transform: scale(1.085) translateY(-.5%); } }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { display:flex; align-items:center; gap:11px; font-size:15px; letter-spacing:.16em; font-weight:600; }
+    .brand-mark { width:30px; height:30px; border:1px solid rgba(255,255,255,.7); border-radius:50%; display:grid; place-items:center; font-family:Georgia,serif; font-size:17px; font-weight:400; }
+    .scene-switch { display:flex; gap:5px; padding:4px; border:1px solid rgba(255,255,255,.36); border-radius:999px; background:rgba(12,37,48,.22); backdrop-filter:blur(12px); }
+    .scene-switch button { border:0; color:rgba(255,255,255,.78); background:transparent; border-radius:999px; padding:8px 13px; font-size:12px; letter-spacing:.04em; }
+    .scene-switch button[aria-pressed="true"] { background:rgba(255,255,255,.92); color:#294b58; }
+    .center { width:min(760px,100%); margin:auto 0; padding:clamp(62px,12vh,130px) 0 clamp(50px,10vh,100px); }
+    .eyebrow { margin:0 0 20px; font-size:11px; letter-spacing:.28em; color:rgba(255,255,255,.82); }
+    h1 { margin:0; font-family:"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif; font-size:clamp(48px,8.4vw,92px); line-height:1.12; font-weight:400; letter-spacing:-.055em; text-shadow:0 2px 28px rgba(0,0,0,.12); }
+    .subtitle { margin:23px 0 0; color:var(--muted); font-size:clamp(14px,1.8vw,17px); line-height:1.9; letter-spacing:-.02em; }
+    .actions { display:flex; align-items:center; gap:18px; margin-top:38px; flex-wrap:wrap; }
+    .primary {
+      display:inline-flex; align-items:center; gap:24px; border:0; border-radius:999px;
+      padding:17px 22px 17px 25px; color:#234653; background:#f8f5ee;
+      font-size:14px; font-weight:600; letter-spacing:-.02em;
+      box-shadow:0 8px 32px rgba(4,20,27,.18); transition:transform .2s, box-shadow .2s;
+    }
+    .primary:hover { transform:translateY(-2px); box-shadow:0 12px 38px rgba(4,20,27,.25); }
+    .primary .arrow { font-size:20px; line-height:12px; font-weight:400; }
+    .hint { color:rgba(255,255,255,.78); font-size:12px; letter-spacing:.02em; }
+    .bottom { display:flex; align-items:end; justify-content:space-between; gap:20px; }
+    .bottom-note { color:rgba(255,255,255,.75); font-size:11px; letter-spacing:.1em; }
+    .sound { border:1px solid rgba(255,255,255,.42); border-radius:999px; background:rgba(12,37,48,.2); color:#fff; padding:9px 13px; font-size:11px; backdrop-filter:blur(10px); }
+    .credits { position:absolute; right:clamp(22px,5vw,64px); bottom: max(68px, calc(env(safe-area-inset-bottom) + 60px)); color:rgba(255,255,255,.56); font-size:9px; text-align:right; }
+    .credits a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
+    .modal { position:fixed; inset:0; z-index:5; display:none; place-items:center; padding:18px; background:rgba(9,27,35,.58); backdrop-filter:blur(9px); }
+    .modal.open { display:grid; animation:fade .25s ease both; }
+    @keyframes fade { from { opacity:0; } to { opacity:1; } }
+    .paper { width:min(560px,100%); min-height:min(620px,84svh); background:var(--paper); color:var(--paper-ink); border-radius:4px; padding:clamp(25px,6vw,48px); box-shadow:0 24px 90px rgba(0,0,0,.3); transform:rotate(-.5deg); display:flex; flex-direction:column; }
+    .paper-top { display:flex; justify-content:space-between; align-items:center; color:#8b9693; font-size:11px; letter-spacing:.12em; }
+    .close { border:0; background:transparent; color:#64757a; font-size:25px; line-height:1; padding:0 3px; }
+    .paper h2 { font-family:Georgia,serif; font-weight:400; font-size:30px; margin:38px 0 12px; letter-spacing:-.04em; }
+    .paper p { margin:0 0 18px; color:#7a898a; font-size:13px; line-height:1.7; }
+    .paper textarea { flex:1; min-height:250px; resize:none; border:0; outline:0; background:repeating-linear-gradient(to bottom, transparent 0, transparent 35px, rgba(115,137,137,.18) 36px); color:#39494d; font-size:16px; line-height:36px; padding:0 2px; }
+    .paper textarea::placeholder { color:#a7b0ac; }
+    .paper-bottom { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:22px; color:#899794; font-size:11px; }
+    .paper-next { border:0; border-radius:999px; background:#315c68; color:white; padding:12px 18px; font-size:12px; }
+    @media (max-width:560px) {
+      .scene { padding-left:22px; padding-right:22px; }
+      .center { padding-top:clamp(75px,13vh,120px); padding-bottom:clamp(60px,10vh,90px); }
+      h1 { font-size:clamp(48px,13vw,66px); }
+      .subtitle { max-width:290px; }
+      .actions { align-items:flex-start; flex-direction:column; gap:13px; margin-top:30px; }
+      .credits { left:22px; right:auto; bottom: max(66px, calc(env(safe-area-inset-bottom) + 58px)); text-align:left; }
+      .bottom-note { max-width:190px; line-height:1.6; }
+      .scene-switch button { padding:8px 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="scene" id="scene" style="--scene-image:url('https://images.unsplash.com/photo-1725002058674-a77c07145c9a?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=85&w=2400')">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">風</span><span>바람에게</span></div>
+      <nav class="scene-switch" aria-label="풍경 선택">
+        <button type="button" data-scene="sea" aria-pressed="true">바다</button>
+        <button type="button" data-scene="mountain" aria-pressed="false">산과 하늘</button>
+      </nav>
+    </header>
+
+    <section class="center">
+      <p class="eyebrow">A LITTLE RITUAL OF LETTING GO</p>
+      <h1>마음에 머문 생각을<br>바람에게.</h1>
+      <p class="subtitle">좋은 생각도, 무거운 생각도 괜찮아요.<br>오늘은 잠시 종이 위에 내려놓아 보세요.</p>
+      <div class="actions">
+        <button class="primary" id="startButton" type="button"><span>종이 한 장 꺼내기</span><span class="arrow">↗</span></button>
+        <span class="hint">쓰고, 접고, 원하는 방식으로 떠나보내요.</span>
+      </div>
+    </section>
+
+    <footer class="bottom">
+      <span class="bottom-note">서두르지 않아도 괜찮아요.<br>생각이 머무는 만큼 천천히.</span>
+      <button class="sound" id="motionButton" type="button" aria-pressed="true">풍경 움직임 켜짐</button>
+    </footer>
+    <div class="credits" id="credits">Photo by <a href="https://unsplash.com/@jieyeu" target="_blank" rel="noreferrer">Jie Yeu Teoh</a> · <a href="https://unsplash.com/photos/a-view-of-the-ocean-from-a-cliff-JZPzPUSeTR8" target="_blank" rel="noreferrer">Unsplash</a></div>
+  </main>
+
+  <section class="modal" id="writeModal" role="dialog" aria-modal="true" aria-labelledby="paperTitle">
+    <div class="paper">
+      <div class="paper-top"><span>바람에게 보내는 종이</span><button class="close" id="closeModal" type="button" aria-label="닫기">×</button></div>
+      <h2 id="paperTitle">지금 마음에 있는 것을</h2>
+      <p>잘 쓰려고 애쓰지 않아도 돼요. 떠오르는 대로 적어보세요.</p>
+      <textarea id="thought" maxlength="1200" placeholder="오늘 내 마음에는…"></textarea>
+      <div class="paper-bottom"><span id="count">0 / 1200</span><button class="paper-next" id="continueButton" type="button">종이를 접으러 가기 →</button></div>
+    </div>
+  </section>
+
+  <script>
+    const scene = document.getElementById('scene');
+    const switchButtons = [...document.querySelectorAll('[data-scene]')];
+    const credits = document.getElementById('credits');
+    const scenes = {
+      sea: {
+        image: "url('https://images.unsplash.com/photo-1725002058674-a77c07145c9a?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=85&w=2400')",
+        credit: 'Photo by <a href="https://unsplash.com/@jieyeu" target="_blank" rel="noreferrer">Jie Yeu Teoh</a> · <a href="https://unsplash.com/photos/a-view-of-the-ocean-from-a-cliff-JZPzPUSeTR8" target="_blank" rel="noreferrer">Unsplash</a>'
+      },
+      mountain: {
+        image: "url('https://images.unsplash.com/photo-1792245950168-939c9a0aae73?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=85&w=2400')",
+        credit: 'Photo by <a href="https://unsplash.com/@shalevcohen" target="_blank" rel="noreferrer">Shalev Cohen</a> · <a href="https://unsplash.com/photos/mountain-cliff-overlooking-blue-lake-D-GAMAXK6Sg" target="_blank" rel="noreferrer">Unsplash</a>'
+      }
+    };
+    switchButtons.forEach(button => button.addEventListener('click', () => {
+      const selected = button.dataset.scene;
+      scene.style.setProperty('--scene-image', scenes[selected].image);
+      credits.innerHTML = scenes[selected].credit;
+      switchButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    }));
+
+    const modal = document.getElementById('writeModal');
+    const thought = document.getElementById('thought');
+    const count = document.getElementById('count');
+    document.getElementById('startButton').addEventListener('click', () => {
+      modal.classList.add('open');
+      setTimeout(() => thought.focus(), 100);
+    });
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', event => { if (event.target === modal) modal.classList.remove('open'); });
+    thought.addEventListener('input', () => { count.textContent = thought.value.length + ' / 1200'; });
+    document.getElementById('continueButton').addEventListener('click', () => {
+      if (!thought.value.trim()) { thought.focus(); thought.placeholder = '한 문장만 적어도 괜찮아요.'; return; }
+      alert('첫 장의 종이를 준비했어요. 다음 단계에서 함께 접어볼게요!');
+    });
+    document.getElementById('motionButton').addEventListener('click', event => {
+      const enabled = event.currentTarget.getAttribute('aria-pressed') === 'true';
+      event.currentTarget.setAttribute('aria-pressed', String(!enabled));
+      event.currentTarget.textContent = enabled ? '풍경 움직임 꺼짐' : '풍경 움직임 켜짐';
+      scene.classList.toggle('still', enabled);
+      scene.style.setProperty('--motion-state', enabled ? 'paused' : 'running');
+      scene.querySelector('::before');
+      const style = document.getElementById('motion-style') || document.createElement('style');
+      style.id = 'motion-style';
+      style.textContent = enabled ? '.scene::before{animation-play-state:paused!important}' : '.scene::before{animation-play-state:running!important}';
+      document.head.appendChild(style);
+    });
+  </script>
+</body>
+</html>
