@@ -98,7 +98,8 @@
     .crumple-heading h2 { margin:0 0 12px; font:400 clamp(27px,6vw,38px)/1.25 Georgia,serif; }
     .crumple-heading p { margin:0; color:rgba(248,245,238,.75); font-size:13px; line-height:1.8; }
     .crumple-stage { width:min(100%,440px); height:min(48vh,440px); min-height:260px; display:grid; place-items:center; touch-action:none; user-select:none; -webkit-user-select:none; }
-    .crumple-paper { position:relative; display:block; width:min(66vw,270px); aspect-ratio:180 / 230; background-color:var(--paper); background-image:url('/baramege/assets/paper-stages.webp?v=4'); background-repeat:no-repeat; background-size:500% 200%; background-position:0% 0%; border:0; box-shadow:none; filter:drop-shadow(0 12px 16px rgba(0,0,0,.18)); }
+    .crumple-paper { position:relative; display:block; width:min(66vw,270px); aspect-ratio:180 / 230; overflow:hidden; border:0; box-shadow:none; filter:drop-shadow(0 12px 16px rgba(0,0,0,.18)); }
+    .crumple-paper-sprite { position:absolute; left:0; top:0; display:block; width:500%; height:200%; max-width:none; object-fit:fill; user-select:none; -webkit-user-drag:none; pointer-events:none; }
     .paper-writing { position:absolute; inset:11% 12% 12%; overflow:hidden; color:#4c4942; font-family:"Pretendard","Noto Sans KR",sans-serif; font-size:clamp(10px,2.8vw,14px); line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; opacity:1; transform-origin:center; transition:opacity .18s ease,transform .18s ease; pointer-events:none; }
     .crumple-foot { min-height:64px; display:flex; align-items:center; justify-content:center; }
     .crumple-finish { display:none; border:0; border-radius:999px; padding:14px 23px; background:#f8f5ee; color:#294b58; font-weight:600; }
@@ -159,7 +160,7 @@
   <section class="crumple-screen" id="crumpleScreen" aria-label="종이 구기기">
     <button class="crumple-cancel" id="cancelCrumple" type="button">← 돌아가기</button>
     <div class="crumple-heading"><h2>종이를 구겨보세요.</h2><p>종이를 한 번 드래그해 보세요.<br>손을 뗄 때마다 다음 모습으로 바뀝니다.</p></div>
-    <div class="crumple-stage" id="crumpleStage" aria-label="손가락으로 문질러 구길 수 있는 종이"><div class="crumple-paper" id="crumplePaper"><div class="paper-writing" id="paperWriting"></div></div></div>
+    <div class="crumple-stage" id="crumpleStage" aria-label="손가락으로 문질러 구길 수 있는 종이"><div class="crumple-paper" id="crumplePaper"><img class="crumple-paper-sprite" id="crumpleSprite" src="./assets/paper-stages.webp?v=5" alt="" draggable="false"><div class="paper-writing" id="paperWriting"></div></div></div>
     <div class="crumple-foot"><button class="crumple-finish" id="finishCrumple" type="button">종이 구기기 마치기</button></div>
   </section>
 
@@ -197,6 +198,7 @@
     const crumpleScreen = document.getElementById('crumpleScreen');
     const crumpleStage = document.getElementById('crumpleStage');
     const crumplePaper = document.getElementById('crumplePaper');
+    const crumpleSprite = document.getElementById('crumpleSprite');
     const paperWriting = document.getElementById('paperWriting');
     const finishCrumple = document.getElementById('finishCrumple');
     let rubbing = false, dragStart = null, crumpleDone = false;
@@ -205,7 +207,7 @@
     const updatePaperStage = () => {
       const column = (paperFrame - 1) % 5;
       const row = Math.floor((paperFrame - 1) / 5);
-      crumplePaper.style.backgroundPosition = (column * 25) + '% ' + (row * 100) + '%';
+      crumpleSprite.style.transform = 'translate(' + (-column * 20) + '%, ' + (-row * 50) + '%)';
       paperWriting.style.opacity = paperFrame >= 7 ? '0' : String(1 - (paperFrame - 1) / 6);
     };
 
