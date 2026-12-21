@@ -98,7 +98,8 @@
     .crumple-heading h2 { margin:0 0 12px; font:400 clamp(27px,6vw,38px)/1.25 Georgia,serif; }
     .crumple-heading p { margin:0; color:rgba(248,245,238,.75); font-size:13px; line-height:1.8; }
     .crumple-stage { width:min(100%,440px); height:min(48vh,440px); min-height:260px; display:grid; place-items:center; touch-action:none; user-select:none; -webkit-user-select:none; }
-    .crumple-paper { position:relative; width:min(66vw,270px); aspect-ratio:180 / 230; background-color:#fbf8ef; background-image:url('./assets/paper-stages.webp'); background-repeat:no-repeat; background-size:500% 200%; background-position:0 0; border:1px solid rgba(255,255,255,.24); box-shadow:0 18px 34px rgba(0,0,0,.22); filter:drop-shadow(0 8px 12px rgba(0,0,0,.12)); transition:background-position .12s ease; }
+    .crumple-paper { position:relative; width:min(66vw,270px); aspect-ratio:180 / 230; background-color:#fbf8ef; background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 35px,rgba(115,137,137,.12) 36px),linear-gradient(135deg,rgba(255,255,255,.88),rgba(241,235,218,.96)); border:1px solid rgba(255,255,255,.35); box-shadow:0 18px 34px rgba(0,0,0,.22),inset 0 0 22px rgba(130,119,94,.08); filter:drop-shadow(0 8px 12px rgba(0,0,0,.12)); transform-origin:center; transition:transform .16s ease,border-radius .16s ease,box-shadow .16s ease; }
+    .crumple-paper::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:var(--wrinkle,0); background:repeating-conic-gradient(from 12deg at 50% 50%,rgba(105,100,86,.18) 0deg,transparent 7deg,rgba(255,255,255,.7) 13deg,transparent 19deg),radial-gradient(ellipse at 30% 25%,rgba(255,255,255,.9),transparent 38%),radial-gradient(ellipse at 72% 68%,rgba(91,83,69,.28),transparent 42%); mix-blend-mode:multiply; transition:opacity .16s ease; }
     .paper-writing { position:absolute; inset:11% 12% 12%; overflow:hidden; color:#4c4942; font-family:"Pretendard","Noto Sans KR",sans-serif; font-size:clamp(10px,2.8vw,14px); line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; opacity:1; transform-origin:center; transition:opacity .18s ease,transform .18s ease; pointer-events:none; }
     .crumple-foot { min-height:64px; display:flex; align-items:center; justify-content:center; }
     .crumple-finish { display:none; border:0; border-radius:999px; padding:14px 23px; background:#f8f5ee; color:#294b58; font-weight:600; }
@@ -202,9 +203,10 @@
     let rubDistance = 0, rubbing = false, lastPoint = null, crumpleDone = false;
     const updatePaperStage = progress => {
       const stage = Math.min(10, Math.floor(progress * 10) + 1);
-      const column = (stage - 1) % 5;
-      const row = Math.floor((stage - 1) / 5);
-      crumplePaper.style.backgroundPosition = (column * 25) + '% ' + (row * 100) + '%';
+      crumplePaper.style.setProperty('--wrinkle', String(progress));
+      crumplePaper.style.borderRadius = (progress * 34) + 'px';
+      crumplePaper.style.transform = 'scale(' + (1 - progress * .22) + ') rotate(' + (progress * 18 - progress * 36 * Math.random()) + 'deg)';
+      crumplePaper.style.boxShadow = '0 18px 34px rgba(0,0,0,.22),inset 0 0 ' + (22 + progress * 34) + 'px rgba(75,68,55,' + (0.08 + progress * .22) + ')';
       paperWriting.style.opacity = String(Math.max(0, 1 - progress * 1.45));
       paperWriting.style.transform = 'scale(' + (1 - progress * .48) + ') rotate(' + (progress * 12) + 'deg)';
     };
