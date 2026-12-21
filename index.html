@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#173b4b" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="바람에게" />
   <meta name="description" content="마음에 머무는 생각을 종이에 적고, 접고, 바람에 맡겨보세요." />
   <title>바람에게 — 생각을 떠나보내는 작은 의식</title>
   <style>
@@ -390,6 +396,14 @@
       paperFrame = 1;
       updatePaperStage();
     });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(error => {
+          console.warn('앱 오프라인 준비를 완료하지 못했어요.', error);
+        });
+      });
+    }
+
     document.getElementById('motionButton').addEventListener('click', event => {
       const enabled = event.currentTarget.getAttribute('aria-pressed') === 'true';
       event.currentTarget.setAttribute('aria-pressed', String(!enabled));
