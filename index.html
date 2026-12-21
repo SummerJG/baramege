@@ -309,6 +309,26 @@
     let tossBallX = 0, tossBallY = 0, tossDragOriginY = 0;
     let tossFlightAnimation = null;
 
+    const resetTossBall = () => {
+      tossBall.getAnimations().forEach(animation => animation.cancel());
+      tossFlightAnimation = null;
+      tossBall.classList.remove('flying', 'dragging');
+      tossBall.style.cssText = '';
+      tossBall.style.setProperty('display', 'block', 'important');
+      tossBall.style.setProperty('visibility', 'visible', 'important');
+      tossBall.style.setProperty('opacity', '1', 'important');
+      tossBall.style.setProperty('left', '50%', 'important');
+      tossBall.style.setProperty('top', '70%', 'important');
+      tossBall.style.setProperty('transform', 'translate(-50%,-50%)', 'important');
+      tossBall.style.setProperty('width', 'clamp(82px,24vw,126px)', 'important');
+      tossBall.style.setProperty('pointer-events', 'auto', 'important');
+      tossBall.src = './assets/paper-12.png';
+      tossDragging = false;
+      tossStart = null;
+      tossDone = false;
+      tossOffsetY = 0;
+    };
+
     finishCrumple.addEventListener('click', () => {
       crumpleScreen.classList.remove('open');
       crumpleScreen.style.setProperty('display', 'none', 'important');
@@ -316,19 +336,9 @@
       tossScreen.style.setProperty('z-index', '20', 'important');
       tossScreen.style.backgroundImage = "linear-gradient(180deg,rgba(8,27,36,.34),rgba(8,27,36,.08) 42%,rgba(5,22,31,.48))," + getComputedStyle(scene).getPropertyValue('--scene-image');
       tossScreen.classList.add('open');
-      if (tossFlightAnimation) {
-        tossFlightAnimation.cancel();
-        tossFlightAnimation = null;
-      }
-      tossBall.classList.remove('flying');
-      tossBall.style.transition = 'none';
-      tossBall.style.left = '50%';
-      tossBall.style.top = '70%';
-      tossBall.style.transform = 'translate(-50%,-50%)';
+      resetTossBall();
       tossBallX = tossSpace.clientWidth * .5;
       tossBallY = tossSpace.clientHeight * .7;
-      tossBall.style.opacity = '1';
-      tossBall.style.width = '';
       tossHeading.innerHTML = '<h2>이제 종이공을 던져보세요.</h2><p>종이공을 아래로 당겼다가 위로 던져보세요.<br>아래로 당길수록 탄성이 생겨요.</p>';
       tossAgain.classList.remove('show');
       tossDone = false;
@@ -394,6 +404,7 @@
     tossBall.addEventListener('pointercancel', releaseToss);
 
     tossAgain.addEventListener('click', () => {
+      resetTossBall();
       tossScreen.classList.remove('open');
       tossScreen.style.setProperty('display', 'none', 'important');
       crumpleScreen.style.removeProperty('display');
