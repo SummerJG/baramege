@@ -113,7 +113,7 @@
     .toss-heading h2 { margin:0 0 12px; font:400 clamp(27px,6vw,38px)/1.25 Georgia,serif; }
     .toss-heading p { margin:0; color:rgba(255,255,255,.86); font-size:13px; line-height:1.8; }
     .toss-space { position:absolute; inset:0; display:grid; place-items:center; touch-action:none; }
-    .toss-ball { position:absolute; top:84%; left:50%; width:clamp(82px,24vw,126px); aspect-ratio:1; object-fit:contain; transform:translate(-50%,-50%); filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)); touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
+    .toss-ball { position:absolute; z-index:2; display:block; visibility:visible; top:70%; left:50%; width:clamp(82px,24vw,126px); aspect-ratio:1; object-fit:contain; transform:translate(-50%,-50%); filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)); touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
     .toss-ball.dragging { cursor:grabbing; }
     .toss-ball.flying { pointer-events:none; }
     .toss-foot { z-index:1; min-height:64px; display:flex; align-items:center; justify-content:center; text-align:center; }
@@ -297,11 +297,11 @@
       tossBall.classList.remove('flying');
       tossBall.style.transition = 'none';
       tossBall.style.left = '50%';
-      tossBall.style.top = '84%';
+      tossBall.style.top = '70%';
       tossBall.style.transform = 'translate(-50%,-50%)';
       tossBall.style.opacity = '1';
       tossBall.style.width = '';
-      tossHeading.innerHTML = '<h2>이제 종이공을 던져보세요.</h2><p>종이공을 터치해 위로 쭉 드래그해 보세요.<br>손을 놓으면 풍경 속으로 날아갑니다.</p>';
+      tossHeading.innerHTML = '<h2>이제 종이공을 던져보세요.</h2><p>종이공을 아래로 당겼다가 위로 던져보세요.<br>아래로 당길수록 탄성이 생겨요.</p>';
       tossAgain.classList.remove('show');
       tossDone = false;
       tossOffsetY = 0;
