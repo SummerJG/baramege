@@ -226,7 +226,23 @@
     const updatePaperStage = () => {
       const frameName = String(paperFrame).padStart(2, '0');
       crumpleSprite.src = './assets/paper-' + frameName + '.png';
-      paperWriting.style.opacity = '1';
+      const textStages = {
+        1: { opacity: '1', transform: 'scale(1) rotate(0deg)', filter: 'blur(0px)' },
+        2: { opacity: '1', transform: 'scale(.98) rotate(-1deg)', filter: 'blur(0px)' },
+        3: { opacity: '.98', transform: 'scale(.94) rotate(1deg)', filter: 'blur(.1px)' },
+        4: { opacity: '.92', transform: 'scale(.86) rotate(-3deg)', filter: 'blur(.2px)' },
+        5: { opacity: '.68', transform: 'scale(.68) rotate(7deg)', filter: 'blur(.5px)' },
+        6: { opacity: '.24', transform: 'scale(.36) rotate(-12deg)', filter: 'blur(1px)' },
+        7: { opacity: '0', transform: 'scale(.12) rotate(18deg)', filter: 'blur(2px)' },
+        8: { opacity: '0', transform: 'scale(.08) rotate(-20deg)', filter: 'blur(3px)' },
+        9: { opacity: '0', transform: 'scale(.05) rotate(24deg)', filter: 'blur(4px)' },
+        10: { opacity: '0', transform: 'scale(.03) rotate(-28deg)', filter: 'blur(5px)' }
+      };
+      const textStage = textStages[paperFrame];
+      paperWriting.style.opacity = textStage.opacity;
+      paperWriting.style.transform = textStage.transform;
+      paperWriting.style.filter = textStage.filter;
+      paperWriting.style.transformOrigin = 'center center';
     };
 
     const showCrumple = () => {
@@ -291,8 +307,9 @@
 
     finishCrumple.addEventListener('click', () => {
       crumpleScreen.classList.remove('open');
-      tossScreen.style.display = 'flex';
-      tossScreen.style.zIndex = '20';
+      crumpleScreen.style.setProperty('display', 'none', 'important');
+      tossScreen.style.setProperty('display', 'flex', 'important');
+      tossScreen.style.setProperty('z-index', '20', 'important');
       tossScreen.style.backgroundImage = "linear-gradient(180deg,rgba(8,27,36,.34),rgba(8,27,36,.08) 42%,rgba(5,22,31,.48))," + getComputedStyle(scene).getPropertyValue('--scene-image');
       tossScreen.classList.add('open');
       tossBall.classList.remove('flying');
@@ -351,6 +368,8 @@
 
     tossAgain.addEventListener('click', () => {
       tossScreen.classList.remove('open');
+      tossScreen.style.setProperty('display', 'none', 'important');
+      crumpleScreen.style.removeProperty('display');
       thought.value = '';
       count.textContent = '0 / 1200';
       paperWriting.textContent = '';
