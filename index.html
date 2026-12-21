@@ -200,46 +200,48 @@
     const paperWriting = document.getElementById('paperWriting');
     const finishCrumple = document.getElementById('finishCrumple');
     let rubDistance = 0, rubbing = false, lastPoint = null, crumpleDone = false;
-    const updatePaperStage = progress => {
-      const stage = Math.min(10, Math.floor(progress * 10) + 1);
-      const column = (stage - 1) % 5;
-      const row = Math.floor((stage - 1) / 5);
+    let paperFrame = 1;
+    const updatePaperStage = () => {
+      const column = (paperFrame - 1) % 5;
+      const row = Math.floor((paperFrame - 1) / 5);
       crumplePaper.style.backgroundPosition = (column * 25) + '% ' + (row * 100) + '%';
-      crumplePaper.style.transform = 'rotate(' + (progress * 10) + 'deg) scale(' + (1 - progress * .10) + ')';
-      crumplePaper.style.filter = 'drop-shadow(0 14px ' + (18 + progress * 8) + 'px rgba(0,0,0,.28))';
-      paperWriting.style.opacity = String(Math.max(0, 1 - progress * 1.45));
-      paperWriting.style.transform = 'scale(' + (1 - progress * .48) + ') rotate(' + (progress * 12) + 'deg)';
+      paperWriting.style.opacity = String(Math.max(0, 1 - (paperFrame - 1) / 6));
+      paperWriting.style.transform = 'scale(' + (1 - (paperFrame - 1) * .055) + ')';
     };
     const showCrumple = () => {
       modal.classList.remove('open'); crumpleScreen.classList.add('open');
-      rubDistance = 0; rubbing = false; lastPoint = null; crumpleDone = false;
+      rubDistance = 0; rubbing = false; lastPoint = null; crumpleDone = false; paperFrame = 1;
       paperWriting.textContent = thought.value.trim();
-      updatePaperStage(0);
+      updatePaperStage();
       finishCrumple.classList.remove('show');
     };
     document.getElementById('continueButton').addEventListener('click', () => {
       if (!thought.value.trim()) { thought.focus(); thought.placeholder = '한 문장만 적어도 괜찮아요.'; return; }
       showCrumple();
     });
+    let dragStart = null;
     crumpleStage.addEventListener('pointerdown', event => {
       if (crumpleDone) return;
-      rubbing = true; lastPoint = {x:event.clientX,y:event.clientY};
-      crumpleStage.setPointerCapture(event.pointerId); event.preventDefault();
+      rubbing = true;
+      dragStart = {x:event.clientX,y:event.clientY};
+      crumpleStage.setPointerCapture(event.pointerId);
+      event.preventDefault();
     });
-    crumpleStage.addEventListener('pointermove', event => {
-      if (!rubbing || crumpleDone || !lastPoint) return;
-      rubDistance += Math.hypot(event.clientX-lastPoint.x,event.clientY-lastPoint.y);
-      lastPoint = {x:event.clientX,y:event.clientY};
-      const progress = Math.min(1,rubDistance/620);
-      updatePaperStage(progress);
-      if (progress >= 1) {
-        crumpleDone = true; rubbing = false;
+    crumpleStage.addEventListener('pointerup', event => {
+      if (!rubbing || crumpleDone || !dragStart) return;
+      const distance = Math.hypot(event.clientX - dragStart.x, event.clientY - dragStart.y);
+      rubbing = false;
+      dragStart = null;
+      if (distance < 28) return;
+      paperFrame = Math.min(10, paperFrame + 1);
+      updatePaperStage();
+      if (paperFrame === 10) {
+        crumpleDone = true;
         finishCrumple.classList.add('show');
       }
       event.preventDefault();
     });
-    const stopRubbing = () => { rubbing = false; lastPoint = null; };
-    crumpleStage.addEventListener('pointerup',stopRubbing);
+    const stopRubbing = () => { rubbing = false; dragStart = null; };
     crumpleStage.addEventListener('pointercancel',stopRubbing);
     document.getElementById('cancelCrumple').addEventListener('click', () => {
       crumpleScreen.classList.remove('open'); modal.classList.add('open');
