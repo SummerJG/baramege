@@ -178,7 +178,7 @@
   </section>
 
   <section class="toss-screen" id="tossScreen" aria-label="종이공 던지기">
-    <div class="toss-heading" id="tossHeading"><h2>이제 종이공을 던져보세요.</h2><p>종이공을 터치해 위로 쭉 드래그해 보세요.<br>손을 놓으면 풍경 속으로 날아갑니다.</p></div>
+    <div class="toss-heading" id="tossHeading"><h2>이제 종이공을 던져보세요.</h2><p>종이공을 아래로 당겼다가 위로 던져보세요.<br>아래로 당길수록 탄성이 생겨요.</p></div>
     <div class="toss-space" id="tossSpace"><img class="toss-ball" id="tossBall" src="./assets/paper-10.png" alt="작게 구겨진 종이공" draggable="false"></div>
     <div class="toss-foot"><button class="toss-again" id="tossAgain" type="button">처음으로 돌아가기</button></div>
   </section>
@@ -317,10 +317,11 @@
     });
     tossBall.addEventListener('pointermove', event => {
       if (!tossDragging || !tossStart) return;
-      const dy = Math.min(0, event.clientY - tossStart.y);
+      const dy = Math.max(-150, Math.min(260, event.clientY - tossStart.y));
       tossOffsetY = dy;
+      const stretch = 1 + Math.min(.18, Math.abs(dy) / 1200);
       tossBall.style.transition = 'none';
-      tossBall.style.transform = 'translate(-50%,-50%) translateY(' + dy + 'px) scale(' + Math.max(.82, 1 + dy / 900) + ')';
+      tossBall.style.transform = 'translate(-50%,-50%) translateY(' + dy + 'px) scale(' + (1 / stretch) + ',' + stretch + ')';
       event.preventDefault();
     });
     const releaseToss = event => {
@@ -329,16 +330,17 @@
       tossBall.classList.remove('dragging');
       const dy = event.clientY - tossStart.y;
       tossStart = null;
-      if (dy > -45) {
-        tossBall.style.transition = 'transform .28s ease';
+      if (Math.abs(dy) < 45) {
+        tossBall.style.transition = 'transform .42s cubic-bezier(.2,.8,.2,1)';
         tossBall.style.transform = 'translate(-50%,-50%)';
         tossOffsetY = 0;
         return;
       }
       tossDone = true;
       tossBall.classList.add('flying');
+      const stretch = 1 + Math.min(.18, Math.abs(dy) / 1200);
       tossBall.animate([
-        { transform:'translate(-50%,-50%) translateY(' + dy + 'px) scale(.94)', opacity:1, filter:'drop-shadow(0 12px 18px rgba(0,0,0,.28))' },
+        { transform:'translate(-50%,-50%) translateY(' + dy + 'px) scale(' + (1 / stretch) + ',' + stretch + ')', opacity:1, filter:'drop-shadow(0 12px 18px rgba(0,0,0,.28))' },
         { transform:'translate(-50%,-50%) translateY(-63vh) scale(.08)', opacity:0, filter:'drop-shadow(0 1px 2px rgba(0,0,0,.02))' }
       ], { duration:1150, easing:'cubic-bezier(.18,.62,.28,1)', fill:'forwards' }).onfinish = () => {
         tossHeading.innerHTML = '<h2>잘 가, 나의 작은 종이공.</h2><p>이제 풍경 속에 내려놓았어요.<br>잠시 이곳에 머물러도 괜찮아요.</p>';
