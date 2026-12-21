@@ -179,7 +179,7 @@
 
   <section class="toss-screen" id="tossScreen" aria-label="종이공 던지기">
     <div class="toss-heading" id="tossHeading"><h2>이제 종이공을 던져보세요.</h2><p>종이공을 아래로 당겼다가 위로 던져보세요.<br>아래로 당길수록 탄성이 생겨요.</p></div>
-    <div class="toss-space" id="tossSpace"><img class="toss-ball" id="tossBall" src="./assets/paper-10.png" alt="작게 구겨진 종이공" draggable="false"></div>
+    <div class="toss-space" id="tossSpace"><img class="toss-ball" id="tossBall" src="./assets/paper-12.png" alt="작게 구겨진 종이공" draggable="false"></div>
     <div class="toss-foot"><button class="toss-again" id="tossAgain" type="button">처음으로 돌아가기</button></div>
   </section>
 
@@ -266,11 +266,11 @@
       rubDistance += step;
       lastRubPoint = { x:event.clientX, y:event.clientY };
       const threshold = Math.max(70, crumplePaper.getBoundingClientRect().width);
-      while (rubDistance >= threshold && paperFrame < 10) {
+      while (rubDistance >= threshold && paperFrame < 12) {
         rubDistance -= threshold;
         paperFrame += 1;
         updatePaperStage();
-        if (paperFrame === 10) crumpleDone = true;
+        if (paperFrame === 12) crumpleDone = true;
       }
       event.preventDefault();
     });
