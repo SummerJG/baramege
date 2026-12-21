@@ -1,4 +1,4 @@
-const CACHE_NAME = "baramege-pwa-v1";
+const CACHE_NAME = "baramege-pwa-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
