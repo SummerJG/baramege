@@ -291,8 +291,10 @@
 
     finishCrumple.addEventListener('click', () => {
       crumpleScreen.classList.remove('open');
+      tossScreen.style.display = 'flex';
+      tossScreen.style.zIndex = '20';
+      tossScreen.style.backgroundImage = "linear-gradient(180deg,rgba(8,27,36,.34),rgba(8,27,36,.08) 42%,rgba(5,22,31,.48))," + getComputedStyle(scene).getPropertyValue('--scene-image');
       tossScreen.classList.add('open');
-      tossScreen.style.setProperty('--scene-image', getComputedStyle(scene).getPropertyValue('--scene-image'));
       tossBall.classList.remove('flying');
       tossBall.style.transition = 'none';
       tossBall.style.left = '50%';
