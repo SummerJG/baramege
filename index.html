@@ -113,7 +113,7 @@
     .toss-heading h2 { margin:0 0 12px; font:400 clamp(27px,6vw,38px)/1.25 Georgia,serif; }
     .toss-heading p { margin:0; color:rgba(255,255,255,.86); font-size:13px; line-height:1.8; }
     .toss-space { position:absolute; inset:0; display:grid; place-items:center; touch-action:none; }
-    .toss-ball { position:absolute; top:72%; left:50%; width:clamp(82px,24vw,126px); aspect-ratio:1; object-fit:contain; transform:translate(-50%,-50%); filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)); touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
+    .toss-ball { position:absolute; top:84%; left:50%; width:clamp(82px,24vw,126px); aspect-ratio:1; object-fit:contain; transform:translate(-50%,-50%); filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)); touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
     .toss-ball.dragging { cursor:grabbing; }
     .toss-ball.flying { pointer-events:none; }
     .toss-foot { z-index:1; min-height:64px; display:flex; align-items:center; justify-content:center; text-align:center; }
@@ -297,7 +297,7 @@
       tossBall.classList.remove('flying');
       tossBall.style.transition = 'none';
       tossBall.style.left = '50%';
-      tossBall.style.top = '72%';
+      tossBall.style.top = '84%';
       tossBall.style.transform = 'translate(-50%,-50%)';
       tossBall.style.opacity = '1';
       tossBall.style.width = '';
