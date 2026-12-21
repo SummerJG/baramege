@@ -221,6 +221,8 @@
     const finishCrumple = document.getElementById('finishCrumple');
     let rubbing = false, dragStart = null, crumpleDone = false;
     let paperFrame = 1;
+    let rubDistance = 0;
+    let lastRubPoint = null;
 
     const updatePaperStage = () => {
       const frameName = String(paperFrame).padStart(2, '0');
@@ -233,6 +235,8 @@
       crumpleScreen.classList.add('open');
       crumpleDone = false;
       paperFrame = 1;
+      rubDistance = 0;
+      lastRubPoint = null;
       updatePaperStage();
       finishCrumple.classList.add('show');
     };
@@ -249,31 +253,41 @@
     crumpleStage.addEventListener('pointerdown', event => {
       if (crumpleDone) return;
       rubbing = true;
-      dragStart = { x: event.clientX, y: event.clientY };
+      dragStart = { x:event.clientX, y:event.clientY };
+      lastRubPoint = { x:event.clientX, y:event.clientY };
+      rubDistance = 0;
       crumpleStage.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
 
+    crumpleStage.addEventListener('pointermove', event => {
+      if (!rubbing || crumpleDone || !lastRubPoint) return;
+      const step = Math.hypot(event.clientX - lastRubPoint.x, event.clientY - lastRubPoint.y);
+      rubDistance += step;
+      lastRubPoint = { x:event.clientX, y:event.clientY };
+      const threshold = 105;
+      while (rubDistance >= threshold && paperFrame < 10) {
+        rubDistance -= threshold;
+        paperFrame += 1;
+        updatePaperStage();
+        if (paperFrame === 10) crumpleDone = true;
+      }
+      event.preventDefault();
+    });
+
     crumpleStage.addEventListener('pointerup', event => {
-      if (!rubbing || crumpleDone || !dragStart) return;
-      const distance = Math.hypot(event.clientX - dragStart.x, event.clientY - dragStart.y);
+      if (!rubbing) return;
       rubbing = false;
       dragStart = null;
-      if (distance < 30) return;
-
-      paperFrame = Math.min(10, paperFrame + 1);
-      updatePaperStage();
-
-      if (paperFrame === 10) {
-        crumpleDone = true;
-        finishCrumple.classList.add('show');
-      }
+      lastRubPoint = null;
+      if (paperFrame === 10) crumpleDone = true;
       event.preventDefault();
     });
 
     const stopDragging = () => {
       rubbing = false;
       dragStart = null;
+      lastRubPoint = null;
     };
     crumpleStage.addEventListener('pointercancel', stopDragging);
 
