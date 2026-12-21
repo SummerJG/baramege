@@ -181,8 +181,6 @@
       event.currentTarget.setAttribute('aria-pressed', String(!enabled));
       event.currentTarget.textContent = enabled ? '풍경 움직임 꺼짐' : '풍경 움직임 켜짐';
       scene.classList.toggle('still', enabled);
-      scene.style.setProperty('--motion-state', enabled ? 'paused' : 'running');
-      scene.querySelector('::before');
       const style = document.getElementById('motion-style') || document.createElement('style');
       style.id = 'motion-style';
       style.textContent = enabled ? '.scene::before{animation-play-state:paused!important}' : '.scene::before{animation-play-state:running!important}';
