@@ -135,7 +135,7 @@
       .bottom-note { max-width:190px; line-height:1.6; }
       .scene-switch button { padding:8px 11px; }
     }
-    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } .scene::before { animation-duration:18s !important; } }
   </style>
 </head>
 <body>
@@ -428,7 +428,7 @@
       scene.classList.toggle('still', enabled);
       const style = document.getElementById('motion-style') || document.createElement('style');
       style.id = 'motion-style';
-      style.textContent = enabled ? '.scene::before{animation-play-state:paused!important}' : '.scene::before{animation-play-state:running!important}';
+      style.textContent = enabled ? '.scene::before{animation-play-state:paused!important}' : '.scene::before{animation-duration:18s!important;animation-play-state:running!important}';
       document.head.appendChild(style);
     });
   </script>
