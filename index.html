@@ -265,7 +265,7 @@
       const step = Math.hypot(event.clientX - lastRubPoint.x, event.clientY - lastRubPoint.y);
       rubDistance += step;
       lastRubPoint = { x:event.clientX, y:event.clientY };
-      const threshold = 105;
+      const threshold = 38;
       while (rubDistance >= threshold && paperFrame < 10) {
         rubDistance -= threshold;
         paperFrame += 1;
