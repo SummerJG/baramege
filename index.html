@@ -286,7 +286,7 @@
     const tossHeading = document.getElementById('tossHeading');
     const tossAgain = document.getElementById('tossAgain');
     let tossStart = null, tossDragging = false, tossDone = false, tossOffsetY = 0;
-    let tossBallX = 0, tossBallY = 0, tossDragOriginY = 0;
+    let tossBallX = 0, tossBallY = 0, tossGrabOffsetX = 0, tossGrabOffsetY = 0;
 
     finishCrumple.addEventListener('click', () => {
       crumpleScreen.classList.remove('open');
@@ -304,7 +304,7 @@
       tossBallY = tossSpace.clientHeight * .7;
       tossBall.style.opacity = '1';
       tossBall.style.width = '';
-      tossHeading.innerHTML = '<h2>이제 종이공을 던져보세요.</h2><p>종이공을 아래로 당겼다가 위로 던져보세요.<br>아래로 당길수록 탄성이 생겨요.</p>';
+      tossHeading.innerHTML = '<h2>종이공을 원하는 곳으로 옮겨보세요.</h2><p>먼저 종이공을 잡고 원하는 위치에 놓아요.<br>그다음 아래로 당겼다가 위로 쓸어 던져보세요.</p>';
       tossAgain.classList.remove('show');
       tossDone = false;
       tossOffsetY = 0;
@@ -317,8 +317,9 @@
       const ballRect = tossBall.getBoundingClientRect();
       tossBallX = ballRect.left + ballRect.width / 2 - spaceRect.left;
       tossBallY = ballRect.top + ballRect.height / 2 - spaceRect.top;
-      tossStart = { x:event.clientX, y:event.clientY };
-      tossDragOriginY = tossBallY;
+      tossGrabOffsetX = tossBallX - (event.clientX - spaceRect.left);
+      tossGrabOffsetY = tossBallY - (event.clientY - spaceRect.top);
+      tossStart = { x:event.clientX, y:event.clientY, lastY:event.clientY, maxDown:0 };
       tossBall.setPointerCapture(event.pointerId);
       tossBall.classList.add('dragging');
       event.preventDefault();
@@ -329,35 +330,39 @@
       const ballRect = tossBall.getBoundingClientRect();
       const halfW = ballRect.width / 2;
       const halfH = ballRect.height / 2;
-      const dx = event.clientX - tossStart.x;
+      const pointerX = event.clientX - spaceRect.left;
+      const pointerY = event.clientY - spaceRect.top;
       const dy = event.clientY - tossStart.y;
-      tossBallX = Math.max(halfW, Math.min(spaceRect.width - halfW, tossBallX + dx));
-      tossBallY = Math.max(halfH, Math.min(spaceRect.height - halfH, tossBallY + dy));
-      tossStart = { x:event.clientX, y:event.clientY };
+      tossStart.maxDown = Math.max(tossStart.maxDown, dy);
+      tossStart.lastY = event.clientY;
+      tossBallX = Math.max(halfW, Math.min(spaceRect.width - halfW, pointerX + tossGrabOffsetX));
+      tossBallY = Math.max(halfH, Math.min(spaceRect.height - halfH, pointerY + tossGrabOffsetY));
       tossBall.style.left = tossBallX + 'px';
       tossBall.style.top = tossBallY + 'px';
-      const stretch = 1 + Math.min(.18, Math.abs(tossBallY - tossDragOriginY) / 1200);
+      const pull = Math.max(0, tossStart.maxDown);
+      const stretch = 1 + Math.min(.2, pull / 900);
       tossBall.style.transition = 'none';
       tossBall.style.transform = 'translate(-50%,-50%) scale(' + (1 / stretch) + ',' + stretch + ')';
-      tossOffsetY = tossBallY - tossDragOriginY;
+      tossOffsetY = dy;
       event.preventDefault();
     });
     const releaseToss = event => {
       if (!tossDragging || !tossStart) return;
       tossDragging = false;
       tossBall.classList.remove('dragging');
+      const upwardFlick = event.clientY - tossStart.y < -65;
+      const pulledAndReleased = tossStart.maxDown > 55 && event.clientY < tossStart.y - 15;
       tossStart = null;
-      if (Math.abs(tossOffsetY) < 18) {
-        tossBall.style.transition = 'transform .2s ease';
+      if (!upwardFlick && !pulledAndReleased) {
+        tossBall.style.transition = 'transform .22s ease';
         tossBall.style.transform = 'translate(-50%,-50%)';
         tossOffsetY = 0;
         return;
       }
       tossDone = true;
       tossBall.classList.add('flying');
-      const stretch = 1 + Math.min(.18, Math.abs(tossOffsetY) / 1200);
       tossBall.animate([
-        { transform:'translate(-50%,-50%) scale(' + (1 / stretch) + ',' + stretch + ')', opacity:1, filter:'drop-shadow(0 12px 18px rgba(0,0,0,.28))' },
+        { transform:'translate(-50%,-50%) scale(.84,1.16)', opacity:1, filter:'drop-shadow(0 12px 18px rgba(0,0,0,.28))' },
         { transform:'translate(-50%,-50%) translateY(-63vh) scale(.08)', opacity:0, filter:'drop-shadow(0 1px 2px rgba(0,0,0,.02))' }
       ], { duration:1150, easing:'cubic-bezier(.18,.62,.28,1)', fill:'forwards' }).onfinish = () => {
         tossHeading.innerHTML = '<h2>잘 가, 나의 작은 종이공.</h2><p>이제 풍경 속에 내려놓았어요.<br>잠시 이곳에 머물러도 괜찮아요.</p>';
