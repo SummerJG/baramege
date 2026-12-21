@@ -11,7 +11,7 @@
 
 ## 사진 출처
 - 바다 절벽: Jie Yeu Teoh, [Unsplash 원본 사진](https://unsplash.com/photos/a-view-of-the-ocean-from-a-cliff-JZPzPUSeTR8)
-- 산과 호수: Shalev Cohen, [Unsplash 원본 사진](https://unsplash.com/photos/mountain-cliff-overlooking-blue-lake-D-GAMAXK6Sg)
+- 산과 하늘: Simon Infanger, [Unsplash 원본 사진](https://unsplash.com/photos/a-view-of-a-mountain-range-from-the-top-of-a-mountain-JWa6Y8hgokI)
 
 사진은 [Unsplash License](https://unsplash.com/license)에 따라 사용합니다.
 
