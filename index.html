@@ -98,10 +98,8 @@
     .crumple-heading h2 { margin:0 0 12px; font:400 clamp(27px,6vw,38px)/1.25 Georgia,serif; }
     .crumple-heading p { margin:0; color:rgba(248,245,238,.75); font-size:13px; line-height:1.8; }
     .crumple-stage { width:min(100%,440px); height:min(48vh,440px); min-height:260px; display:grid; place-items:center; touch-action:none; user-select:none; -webkit-user-select:none; }
-    .crumple-paper { position:relative; width:min(66vw,270px); aspect-ratio:180 / 230; background-image:url('./assets/paper-stages.webp'); background-repeat:no-repeat; background-size:500% 200%; background-position:0 0; filter:drop-shadow(0 18px 24px rgba(0,0,0,.2)); transition:background-position .12s ease; }
+    .crumple-paper { position:relative; width:min(66vw,270px); aspect-ratio:180 / 230; background-color:#fbf8ef; background-image:url('./assets/paper-stages.webp'); background-repeat:no-repeat; background-size:500% 200%; background-position:0 0; border:1px solid rgba(255,255,255,.24); box-shadow:0 18px 34px rgba(0,0,0,.22); filter:drop-shadow(0 8px 12px rgba(0,0,0,.12)); transition:background-position .12s ease; }
     .paper-writing { position:absolute; inset:11% 12% 12%; overflow:hidden; color:#4c4942; font-family:"Pretendard","Noto Sans KR",sans-serif; font-size:clamp(10px,2.8vw,14px); line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; opacity:1; transform-origin:center; transition:opacity .18s ease,transform .18s ease; pointer-events:none; }
-    .crumple-progress { width:min(280px,75vw); height:3px; background:rgba(255,255,255,.18); border-radius:9px; overflow:hidden; margin-top:-12px; }
-    .crumple-progress span { display:block; width:0; height:100%; background:#f4eee0; transition:width .12s; }
     .crumple-foot { min-height:64px; display:flex; align-items:center; justify-content:center; }
     .crumple-finish { display:none; border:0; border-radius:999px; padding:14px 23px; background:#f8f5ee; color:#294b58; font-weight:600; }
     .crumple-finish.show { display:block; }
@@ -160,9 +158,8 @@
 
   <section class="crumple-screen" id="crumpleScreen" aria-label="종이 구기기">
     <button class="crumple-cancel" id="cancelCrumple" type="button">← 돌아가기</button>
-    <div class="crumple-heading"><h2>종이를 구겨보세요.</h2><p>손가락으로 종이 위를 이리저리 문질러요.<br>어떤 방향으로 움직여도 괜찮아요.</p></div>
+    <div class="crumple-heading"><h2>종이를 구겨보세요.</h2><p>손가락으로 종이를 천천히 문질러보세요.<br>종이가 손끝에서 조금씩 작아집니다.</p></div>
     <div class="crumple-stage" id="crumpleStage" aria-label="손가락으로 문질러 구길 수 있는 종이"><div class="crumple-paper" id="crumplePaper"><div class="paper-writing" id="paperWriting"></div></div></div>
-    <div class="crumple-progress" aria-hidden="true"><span id="crumpleProgress"></span></div>
     <div class="crumple-foot"><button class="crumple-finish" id="finishCrumple" type="button">종이 구기기 마치기</button></div>
   </section>
 
@@ -201,7 +198,6 @@
     const crumpleStage = document.getElementById('crumpleStage');
     const crumplePaper = document.getElementById('crumplePaper');
     const paperWriting = document.getElementById('paperWriting');
-    const crumpleProgress = document.getElementById('crumpleProgress');
     const finishCrumple = document.getElementById('finishCrumple');
     let rubDistance = 0, rubbing = false, lastPoint = null, crumpleDone = false;
     const updatePaperStage = progress => {
@@ -217,7 +213,7 @@
       rubDistance = 0; rubbing = false; lastPoint = null; crumpleDone = false;
       paperWriting.textContent = thought.value.trim();
       updatePaperStage(0);
-      crumpleProgress.style.width = '0%'; finishCrumple.classList.remove('show');
+      finishCrumple.classList.remove('show');
     };
     document.getElementById('continueButton').addEventListener('click', () => {
       if (!thought.value.trim()) { thought.focus(); thought.placeholder = '한 문장만 적어도 괜찮아요.'; return; }
@@ -234,7 +230,6 @@
       lastPoint = {x:event.clientX,y:event.clientY};
       const progress = Math.min(1,rubDistance/620);
       updatePaperStage(progress);
-      crumpleProgress.style.width = (progress*100)+'%';
       if (progress >= 1) {
         crumpleDone = true; rubbing = false;
         finishCrumple.classList.add('show');
