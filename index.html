@@ -205,7 +205,7 @@
       const stage = Math.min(10, Math.floor(progress * 10) + 1);
       crumplePaper.style.setProperty('--wrinkle', String(progress));
       crumplePaper.style.borderRadius = (progress * 34) + 'px';
-      crumplePaper.style.transform = 'scale(' + (1 - progress * .22) + ') rotate(' + (progress * 18 - progress * 36 * Math.random()) + 'deg)';
+      crumplePaper.style.transform = 'scale(' + (1 - progress * .22) + ') rotate(' + (progress * 18) + 'deg)';
       crumplePaper.style.boxShadow = '0 18px 34px rgba(0,0,0,.22),inset 0 0 ' + (22 + progress * 34) + 'px rgba(75,68,55,' + (0.08 + progress * .22) + ')';
       paperWriting.style.opacity = String(Math.max(0, 1 - progress * 1.45));
       paperWriting.style.transform = 'scale(' + (1 - progress * .48) + ') rotate(' + (progress * 12) + 'deg)';
