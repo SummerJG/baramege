@@ -113,7 +113,7 @@
     .toss-heading h2 { margin:0 0 12px; font:400 clamp(27px,6vw,38px)/1.25 Georgia,serif; }
     .toss-heading p { margin:0; color:rgba(255,255,255,.86); font-size:13px; line-height:1.8; }
     .toss-space { position:absolute; inset:0; display:grid; place-items:center; touch-action:none; }
-    .toss-ball { position:absolute; top:57%; left:50%; width:clamp(82px,24vw,126px); aspect-ratio:1; object-fit:contain; transform:translate(-50%,-50%); filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)); touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
+    .toss-ball { position:absolute; top:72%; left:50%; width:clamp(82px,24vw,126px); aspect-ratio:1; object-fit:contain; transform:translate(-50%,-50%); filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)); touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
     .toss-ball.dragging { cursor:grabbing; }
     .toss-ball.flying { pointer-events:none; }
     .toss-foot { z-index:1; min-height:64px; display:flex; align-items:center; justify-content:center; text-align:center; }
@@ -173,7 +173,7 @@
   <section class="crumple-screen" id="crumpleScreen" aria-label="종이 구기기">
     <button class="crumple-cancel" id="cancelCrumple" type="button">← 돌아가기</button>
     <div class="crumple-heading"><h2>종이를 구겨보세요.</h2><p>종이를 한 번 드래그해 보세요.<br>손을 뗄 때마다 다음 모습으로 바뀝니다.</p></div>
-    <div class="crumple-stage" id="crumpleStage" aria-label="손가락으로 문질러 구길 수 있는 종이"><div class="crumple-paper" id="crumplePaper"><img class="crumple-paper-sprite" id="crumpleSprite" src="./assets/paper-01.png" alt="구겨지는 종이" draggable="false"><div class="paper-writing" id="paperWriting"></div></div></div>
+    <div class="crumple-stage" id="crumpleStage" aria-label="손가락으로 문질러 구길 수 있는 종이"><div class="crumple-paper" id="crumplePaper"><img class="crumple-paper-sprite" id="crumpleSprite" src="./assets/paper-01.png" alt="구겨지는 종이" draggable="false"></div></div>
     <div class="crumple-foot"><button class="crumple-finish" id="finishCrumple" type="button">종이 구기기 마치기</button></div>
   </section>
 
@@ -218,7 +218,6 @@
     const crumpleStage = document.getElementById('crumpleStage');
     const crumplePaper = document.getElementById('crumplePaper');
     const crumpleSprite = document.getElementById('crumpleSprite');
-    const paperWriting = document.getElementById('paperWriting');
     const finishCrumple = document.getElementById('finishCrumple');
     let rubbing = false, dragStart = null, crumpleDone = false;
     let paperFrame = 1;
@@ -226,23 +225,7 @@
     const updatePaperStage = () => {
       const frameName = String(paperFrame).padStart(2, '0');
       crumpleSprite.src = './assets/paper-' + frameName + '.png';
-      const textStages = {
-        1: { opacity: '1', transform: 'scale(1) rotate(0deg)', filter: 'blur(0px)' },
-        2: { opacity: '1', transform: 'scale(.98) rotate(-1deg)', filter: 'blur(0px)' },
-        3: { opacity: '.98', transform: 'scale(.94) rotate(1deg)', filter: 'blur(.1px)' },
-        4: { opacity: '.92', transform: 'scale(.86) rotate(-3deg)', filter: 'blur(.2px)' },
-        5: { opacity: '.68', transform: 'scale(.68) rotate(7deg)', filter: 'blur(.5px)' },
-        6: { opacity: '.24', transform: 'scale(.36) rotate(-12deg)', filter: 'blur(1px)' },
-        7: { opacity: '0', transform: 'scale(.12) rotate(18deg)', filter: 'blur(2px)' },
-        8: { opacity: '0', transform: 'scale(.08) rotate(-20deg)', filter: 'blur(3px)' },
-        9: { opacity: '0', transform: 'scale(.05) rotate(24deg)', filter: 'blur(4px)' },
-        10: { opacity: '0', transform: 'scale(.03) rotate(-28deg)', filter: 'blur(5px)' }
-      };
-      const textStage = textStages[paperFrame];
-      paperWriting.style.opacity = textStage.opacity;
-      paperWriting.style.transform = textStage.transform;
-      paperWriting.style.filter = textStage.filter;
-      paperWriting.style.transformOrigin = 'center center';
+
     };
 
     const showCrumple = () => {
@@ -250,7 +233,6 @@
       crumpleScreen.classList.add('open');
       crumpleDone = false;
       paperFrame = 1;
-      paperWriting.textContent = thought.value.trim();
       updatePaperStage();
       finishCrumple.classList.remove('show');
     };
@@ -315,7 +297,7 @@
       tossBall.classList.remove('flying');
       tossBall.style.transition = 'none';
       tossBall.style.left = '50%';
-      tossBall.style.top = '57%';
+      tossBall.style.top = '72%';
       tossBall.style.transform = 'translate(-50%,-50%)';
       tossBall.style.opacity = '1';
       tossBall.style.width = '';
@@ -357,7 +339,7 @@
       tossBall.classList.add('flying');
       tossBall.animate([
         { transform:'translate(-50%,-50%) translateY(' + dy + 'px) scale(.94)', opacity:1, filter:'drop-shadow(0 12px 18px rgba(0,0,0,.28))' },
-        { transform:'translate(-50%,-50%) translateY(-48vh) scale(.08)', opacity:0, filter:'drop-shadow(0 1px 2px rgba(0,0,0,.02))' }
+        { transform:'translate(-50%,-50%) translateY(-63vh) scale(.08)', opacity:0, filter:'drop-shadow(0 1px 2px rgba(0,0,0,.02))' }
       ], { duration:1150, easing:'cubic-bezier(.18,.62,.28,1)', fill:'forwards' }).onfinish = () => {
         tossHeading.innerHTML = '<h2>잘 가, 나의 작은 종이공.</h2><p>이제 풍경 속에 내려놓았어요.<br>잠시 이곳에 머물러도 괜찮아요.</p>';
         tossAgain.classList.add('show');
@@ -372,7 +354,6 @@
       crumpleScreen.style.removeProperty('display');
       thought.value = '';
       count.textContent = '0 / 1200';
-      paperWriting.textContent = '';
       paperFrame = 1;
       updatePaperStage();
     });
