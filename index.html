@@ -412,6 +412,8 @@
       const stretch = 1 + Math.min(.18, Math.abs(tossOffsetY) / 1200);
       tossFlightAnimation = tossBall.animate([
         { transform:'translate(-50%,-50%) scale(' + (1 / stretch) + ',' + stretch + ')', opacity:1, filter:'drop-shadow(0 12px 18px rgba(0,0,0,.28))' },
+        { offset:.75, opacity:1 },
+        { offset:.96, opacity:0 },
         { transform:'translate(-50%,-50%) translateY(-63vh) scale(.08)', opacity:0, filter:'drop-shadow(0 1px 2px rgba(0,0,0,.02))' }
       ], { duration:1600, easing:'cubic-bezier(.25,.46,.45,.94)', fill:'forwards' });
       tossFlightAnimation.onfinish = () => {
