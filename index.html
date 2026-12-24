@@ -393,7 +393,7 @@
       tossFlightAnimation = tossBall.animate([
         { transform:'translate(-50%,-50%) scale(' + (1 / stretch) + ',' + stretch + ')', opacity:1, filter:'drop-shadow(0 12px 18px rgba(0,0,0,.28))' },
         { transform:'translate(-50%,-50%) translateY(-63vh) scale(.08)', opacity:0, filter:'drop-shadow(0 1px 2px rgba(0,0,0,.02))' }
-      ], { duration:1265, easing:'cubic-bezier(.18,.62,.28,1)', fill:'forwards' });
+      ], { duration:1600, easing:'cubic-bezier(.25,.46,.45,.94)', fill:'forwards' });
       tossFlightAnimation.onfinish = () => {
         tossHeading.innerHTML = '<h2>잘 가, 나의 작은 종이공.</h2><p>이제 풍경 속에 내려놓았어요.<br>잠시 이곳에 머물러도 괜찮아요.</p>';
         tossAgain.classList.add('show');
