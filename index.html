@@ -42,9 +42,9 @@
       padding: max(28px, env(safe-area-inset-top)) clamp(22px, 5vw, 64px) max(26px, env(safe-area-inset-bottom));
       background: #234d5d;
     }
-    .scene::before {
-      content: "";
-      position: absolute; inset: 0 -14%; z-index: -2; /* 옆으로 흘러도 빈 곳이 보이지 않게 양옆을 넓혀 둔다 */
+    .scene-photo {
+      --edge-x:14%; --edge-y:0%; --flow:8%;
+      position: absolute; inset: calc(var(--edge-y) * -1) calc(var(--edge-x) * -1); z-index: -2; /* 옆으로 흘러도 빈 곳이 보이지 않게 가장자리를 넓혀 둔다 */
       background-image: var(--scene-image);
       background-size: cover;
       background-position: center 54%;
@@ -60,9 +60,11 @@
         linear-gradient(90deg, rgba(7,28,38,.24), transparent 75%);
     }
     /* 다른 화면에 완전히 가려진 동안에는 풍경 움직임을 멈춰 부담을 줄인다. */
-    body:has(.crumple-screen.open, .toss-screen.open) .scene::before { animation-play-state:paused !important; }
-    @keyframes breathe { from { transform: translate3d(-8%,0,0) scale(1.02); } to { transform: translate3d(8%,0,0) scale(1.1); } }
-    .scene.still::before { animation-play-state:paused; }
+    body:has(.crumple-screen.open, .toss-screen.open) .scene-photo { animation-play-state:paused !important; }
+    @keyframes breathe { from { transform: translate3d(calc(var(--flow) * -1),0,0) scale(1.02); } to { transform: translate3d(var(--flow),0,0) scale(1.1); } }
+    .scene.still .scene-photo { animation-play-state:paused; }
+    /* 기울기로 더 움직이는 기기는 가장자리를 더 넓힌다. */
+    @media (hover:none) and (pointer:coarse) { .scene-photo { --edge-x:21%; --edge-y:5%; --flow:7.2%; } }
     .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; }
     .brand { display:flex; align-items:center; gap:11px; font-size:15px; letter-spacing:.16em; font-weight:600; }
     .brand-mark { width:30px; height:30px; border:1px solid rgba(255,255,255,.7); border-radius:50%; display:grid; place-items:center; font-family:Georgia,serif; font-size:17px; font-weight:400; }
@@ -138,11 +140,12 @@
       .bottom-note { max-width:190px; line-height:1.6; }
       .scene-switch button { padding:8px 11px; }
     }
-    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } .scene::before { animation-duration:16s !important; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } .scene-photo { animation-duration:16s !important; } }
   </style>
 </head>
 <body>
   <main class="scene" id="scene" style="--scene-image:url('https://images.unsplash.com/photo-1725002058674-a77c07145c9a?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=85&w=2400')">
+    <div class="scene-photo" id="scenePhoto" aria-hidden="true"></div>
     <header class="topbar">
       <div class="brand"><span class="brand-mark">風</span><span>바람에게</span></div>
       <nav class="scene-switch" aria-label="풍경 선택">
@@ -506,12 +509,104 @@
       });
     }
 
-    document.getElementById('motionButton').addEventListener('click', event => {
-      const enabled = event.currentTarget.getAttribute('aria-pressed') === 'true';
-      event.currentTarget.setAttribute('aria-pressed', String(!enabled));
-      event.currentTarget.textContent = enabled ? '풍경 움직임 꺼짐' : '풍경 움직임 켜짐';
-      scene.classList.toggle('still', enabled);
+    // ── 기울기 조절값 ─────────────────────────────
+    const TILT_RANGE_X = .07;    // 좌우로 밀리는 최대 폭(화면 폭 대비). .1을 넘기면 가장자리가 보일 수 있다
+    const TILT_RANGE_Y = .04;    // 위아래로 밀리는 최대 폭(화면 높이 대비). .05를 넘기면 가장자리가 보일 수 있다
+    const TILT_FULL_ANGLE = 20;  // 이만큼(도) 기울이면 최대로 밀린다. 작을수록 민감하다
+    const TILT_SMOOTH = .14;     // 따라오는 부드러움(초). 클수록 느긋하다
+    const TILT_RECENTER = 8;     // 폰을 들고 있는 자세를 새 기준으로 삼는 데 걸리는 시간(초)
+    // ────────────────────────────────────────────
+    const motionButton = document.getElementById('motionButton');
+    const scenePhoto = document.getElementById('scenePhoto');
+    const tiltCovers = [modal, crumpleScreen, tossScreen];
+    const needsTiltPermission = typeof DeviceOrientationEvent !== 'undefined'
+      && typeof DeviceOrientationEvent.requestPermission === 'function';
+    let motionOn = true, tiltAllowed = !needsTiltPermission, askTilt = false, tiltListening = false;
+    let tiltBase = null, tiltEventTime = 0, tiltFrame = 0, tiltFrameTime = 0;
+    let tiltX = 0, tiltY = 0, tiltTargetX = 0, tiltTargetY = 0;
+
+    const drawTilt = now => {
+      const dt = Math.min(.05, (now - tiltFrameTime) / 1000);
+      tiltFrameTime = now;
+      const follow = 1 - Math.exp(-dt / TILT_SMOOTH);
+      tiltX += (tiltTargetX - tiltX) * follow;
+      tiltY += (tiltTargetY - tiltY) * follow;
+      scenePhoto.style.translate = tiltX.toFixed(2) + 'px ' + tiltY.toFixed(2) + 'px';
+      // 다 따라잡으면 쉬고, 다시 기울이면 그때 다시 그린다.
+      const settled = Math.hypot(tiltTargetX - tiltX, tiltTargetY - tiltY) < .1;
+      tiltFrame = settled ? 0 : requestAnimationFrame(drawTilt);
+    };
+
+    const readTilt = event => {
+      if (event.beta === null || event.gamma === null) return;
+      // 각도를 그대로 쓰면 폰을 세웠을 때 값이 튀므로, 하늘 방향이 화면 어느 쪽인지로 바꿔 쓴다.
+      const beta = event.beta * Math.PI / 180, gamma = event.gamma * Math.PI / 180;
+      const upX = -Math.cos(beta) * Math.sin(gamma), upY = Math.sin(beta), upZ = Math.cos(beta) * Math.cos(gamma);
+      const turn = (screen.orientation?.angle ?? window.orientation ?? 0) * Math.PI / 180;
+      const side = upX * Math.cos(turn) - upY * Math.sin(turn);
+      const now = performance.now();
+      if (!tiltBase) tiltBase = { side, front:upZ };
+      const settle = Math.min(1, (now - tiltEventTime) / 1000 / TILT_RECENTER);
+      tiltEventTime = now;
+      tiltBase.side += (side - tiltBase.side) * settle;
+      tiltBase.front += (upZ - tiltBase.front) * settle;
+      const full = Math.sin(TILT_FULL_ANGLE * Math.PI / 180);
+      const limit = value => Math.max(-1, Math.min(1, value / full));
+      tiltTargetX = limit(side - tiltBase.side) * window.innerWidth * TILT_RANGE_X;
+      tiltTargetY = limit(upZ - tiltBase.front) * window.innerHeight * TILT_RANGE_Y;
+      if (!tiltFrame) {
+        tiltFrameTime = now;
+        tiltFrame = requestAnimationFrame(drawTilt);
+      }
+    };
+
+    // 첫 화면이 보이고 움직임이 켜져 있을 때만 센서를 읽는다.
+    const updateTilt = () => {
+      const wanted = motionOn && tiltAllowed && !document.hidden && !tiltCovers.some(cover => cover.classList.contains('open'));
+      if (wanted === tiltListening) return;
+      tiltListening = wanted;
+      if (wanted) {
+        tiltBase = null;
+        tiltEventTime = performance.now();
+        window.addEventListener('deviceorientation', readTilt);
+      } else {
+        window.removeEventListener('deviceorientation', readTilt);
+      }
+    };
+
+    const showMotionLabel = () => {
+      motionButton.setAttribute('aria-pressed', String(motionOn));
+      motionButton.textContent = askTilt ? '기울여서 보기 켜기' : motionOn ? '풍경 움직임 켜짐' : '풍경 움직임 꺼짐';
+      scene.classList.toggle('still', !motionOn);
+      updateTilt();
+    };
+
+    const requestTilt = () => DeviceOrientationEvent.requestPermission().then(answer => {
+      tiltAllowed = answer === 'granted';
+      return answer;
     });
+
+    motionButton.addEventListener('click', () => {
+      if (askTilt) {
+        // 아이폰과 일부 안드로이드는 버튼을 누른 순간에만 센서 허락을 물어볼 수 있다. 거절해도 저절로 흐르는 움직임은 남는다.
+        askTilt = false;
+        requestTilt().catch(() => {}).then(showMotionLabel);
+        return;
+      }
+      motionOn = !motionOn;
+      showMotionLabel();
+    });
+
+    // 이미 허락한 적이 있으면 묻지 않고 켜지고, 아니면 버튼으로 물어본다.
+    if (needsTiltPermission && matchMedia('(pointer:coarse)').matches) {
+      requestTilt().catch(() => 'prompt').then(answer => {
+        askTilt = answer === 'prompt';
+        showMotionLabel();
+      });
+    }
+    tiltCovers.forEach(cover => new MutationObserver(updateTilt).observe(cover, { attributes:true, attributeFilter:['class'] }));
+    document.addEventListener('visibilitychange', updateTilt);
+    updateTilt();
   </script>
 </body>
 </html>
