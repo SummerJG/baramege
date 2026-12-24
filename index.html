@@ -299,10 +299,12 @@
       // 손가락 속도(px/ms)에 따라 같은 거리라도 다르게 구겨진다. 천천히 .6배 ~ 빠르게 2.4배.
       rubSpeed += (step / elapsed - rubSpeed) * Math.min(1, elapsed / 40);
       const gain = Math.min(2.4, .6 + rubSpeed * 1.1);
-      const threshold = Math.max(60, crumplePaper.offsetWidth * .72);
+      // 뒤쪽 장면은 그림 변화가 적어 느려 보이므로, 공으로 뭉칠수록 덜 문질러도 넘어가게 한다.
+      const ease = Math.max(.42, 1 - Math.max(0, paperFrame - 5) * .12);
+      const threshold = Math.max(60, crumplePaper.offsetWidth * .72) * ease;
       rubDistance = Math.min(threshold * 1.5, rubDistance + step * gain);
       // 아주 빨라도 구겨지는 과정이 보이도록 장면마다 최소 시간을 둔다.
-      if (rubDistance >= threshold && now - lastFrameTime >= 80) {
+      if (rubDistance >= threshold && now - lastFrameTime >= 80 * ease) {
         rubDistance -= threshold;
         lastFrameTime = now;
         paperFrame += 1;
