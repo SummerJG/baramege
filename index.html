@@ -59,6 +59,8 @@
         linear-gradient(180deg, rgba(10,30,39,.42) 0%, rgba(10,30,39,.06) 36%, rgba(8,28,38,.20) 58%, rgba(7,27,37,.78) 100%),
         linear-gradient(90deg, rgba(7,28,38,.24), transparent 75%);
     }
+    /* 다른 화면에 완전히 가려진 동안에는 풍경 움직임을 멈춰 부담을 줄인다. */
+    body:has(.crumple-screen.open, .toss-screen.open) .scene::before { animation-play-state:paused !important; }
     @keyframes breathe { from { transform: scale(1.025) translateY(0); } to { transform: scale(1.085) translateY(-.5%); } }
     .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; }
     .brand { display:flex; align-items:center; gap:11px; font-size:15px; letter-spacing:.16em; font-weight:600; }
@@ -215,6 +217,7 @@
     const count = document.getElementById('count');
     document.getElementById('startButton').addEventListener('click', () => {
       modal.classList.add('open');
+      loadPaperFrames();
       setTimeout(() => thought.focus(), 100);
     });
     document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
@@ -223,17 +226,34 @@
     const crumpleScreen = document.getElementById('crumpleScreen');
     const crumpleStage = document.getElementById('crumpleStage');
     const crumplePaper = document.getElementById('crumplePaper');
-    const crumpleSprite = document.getElementById('crumpleSprite');
+    let crumpleSprite = document.getElementById('crumpleSprite');
     const finishCrumple = document.getElementById('finishCrumple');
     let rubbing = false, dragStart = null, crumpleDone = false;
     let paperFrame = 1;
     let rubDistance = 0;
     let lastRubPoint = null;
 
-    const updatePaperStage = () => {
-      const frameName = String(paperFrame).padStart(2, '0');
-      crumpleSprite.src = './assets/paper-' + frameName + '.png';
+    // 구기는 도중에 그림을 불러오느라 버벅이지 않도록, 글을 쓰는 동안 12장을 미리 불러와 둔다.
+    let paperFrames = null;
+    const loadPaperFrames = () => {
+      if (paperFrames) return;
+      paperFrames = Array.from({ length:12 }, (_, i) => {
+        const image = new Image();
+        image.className = 'crumple-paper-sprite';
+        image.alt = '구겨지는 종이';
+        image.draggable = false;
+        image.src = './assets/paper-' + String(i + 1).padStart(2, '0') + '.png';
+        image.decode().catch(() => {});
+        return image;
+      });
+    };
 
+    const updatePaperStage = () => {
+      loadPaperFrames();
+      const next = paperFrames[paperFrame - 1];
+      if (next === crumpleSprite) return;
+      crumpleSprite.replaceWith(next);
+      crumpleSprite = next;
     };
 
     const showCrumple = () => {
