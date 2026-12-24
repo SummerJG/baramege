@@ -1,10 +1,11 @@
-const CACHE_NAME = "baramege-pwa-v3";
+const CACHE_NAME = "baramege-pwa-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/icon.svg",
-  ...Array.from({ length: 12 }, (_, i) => "./assets/paper-" + String(i + 1).padStart(2, "0") + ".png")
+  "./assets/paper-ball.png",
+  ...Array.from({ length: 15 }, (_, i) => "./assets/paper-" + String(i + 1).padStart(2, "0") + ".png")
 ];
 
 self.addEventListener("install", event => {
@@ -18,7 +19,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key.startsWith("baramege-") && key !== CACHE_NAME).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });

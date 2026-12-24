@@ -106,7 +106,7 @@
     .crumple-heading h2 { margin:0 0 12px; font:400 clamp(27px,6vw,38px)/1.25 Georgia,serif; }
     .crumple-heading p { margin:0; color:rgba(248,245,238,.75); font-size:13px; line-height:1.8; }
     .crumple-stage { width:min(100%,440px); height:min(48vh,440px); min-height:260px; display:grid; place-items:center; touch-action:none; user-select:none; -webkit-user-select:none; }
-    .crumple-paper { position:relative; display:block; width:min(66vw,270px); aspect-ratio:180 / 230; overflow:hidden; border:0; box-shadow:none; filter:drop-shadow(0 12px 16px rgba(0,0,0,.18)); }
+    .crumple-paper { position:relative; display:block; width:min(74vw,300px,max(37.5vh,203px)); aspect-ratio:180 / 230; overflow:hidden; border:0; box-shadow:none; filter:drop-shadow(0 12px 16px rgba(0,0,0,.18)); }
     .crumple-paper-sprite { display:block; width:100%; height:100%; object-fit:contain; user-select:none; pointer-events:none; }
     .paper-writing { position:absolute; inset:11% 12% 12%; overflow:hidden; color:#4c4942; font-family:"Pretendard","Noto Sans KR",sans-serif; font-size:clamp(10px,2.8vw,14px); line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; opacity:1; transform-origin:center; transition:opacity .18s ease,transform .18s ease; pointer-events:none; }
     .crumple-foot { min-height:64px; display:flex; align-items:center; justify-content:center; }
@@ -187,7 +187,7 @@
 
   <section class="toss-screen" id="tossScreen" aria-label="종이공 던지기">
     <div class="toss-heading" id="tossHeading"><h2>이제 종이공을 던져보세요.</h2><p>종이공을 잡고 움직이다가 위로 던져보세요.<br>던진 쪽으로 멀리 날아가요.</p></div>
-    <div class="toss-space" id="tossSpace"><img class="toss-ball" id="tossBall" src="./assets/paper-12.png" alt="작게 구겨진 종이공" draggable="false"></div>
+    <div class="toss-space" id="tossSpace"><img class="toss-ball" id="tossBall" src="./assets/paper-ball.png" alt="작게 구겨진 종이공" draggable="false"></div>
     <div class="toss-foot"><button class="toss-again" id="tossAgain" type="button">처음으로 돌아가기</button></div>
   </section>
 
@@ -234,11 +234,12 @@
     let lastRubPoint = null;
     let rubSpeed = 0, lastRubTime = 0, lastFrameTime = 0;
 
-    // 구기는 도중에 그림을 불러오느라 버벅이지 않도록, 글을 쓰는 동안 12장을 미리 불러와 둔다.
+    // 구기는 도중에 그림을 불러오느라 버벅이지 않도록, 글을 쓰는 동안 그림을 모두 미리 불러와 둔다.
+    const PAPER_FRAME_COUNT = 15;
     let paperFrames = null;
     const loadPaperFrames = () => {
       if (paperFrames) return;
-      paperFrames = Array.from({ length:12 }, (_, i) => {
+      paperFrames = Array.from({ length:PAPER_FRAME_COUNT }, (_, i) => {
         const image = new Image();
         image.className = 'crumple-paper-sprite';
         image.alt = '구겨지는 종이';
@@ -301,7 +302,7 @@
       const gain = Math.min(2.4, .6 + rubSpeed * 1.1);
       // 뒤쪽 장면은 그림 변화가 적어 느려 보이므로, 공으로 뭉칠수록 덜 문질러도 넘어가게 한다.
       const ease = Math.max(.42, 1 - Math.max(0, paperFrame - 5) * .12);
-      const threshold = Math.max(60, crumplePaper.offsetWidth * .72) * ease;
+      const threshold = Math.max(60, crumplePaper.offsetWidth * .64) * ease;
       rubDistance = Math.min(threshold * 1.5, rubDistance + step * gain);
       // 아주 빨라도 구겨지는 과정이 보이도록 장면마다 최소 시간을 둔다.
       if (rubDistance >= threshold && now - lastFrameTime >= 80 * ease) {
@@ -309,7 +310,7 @@
         lastFrameTime = now;
         paperFrame += 1;
         updatePaperStage();
-        if (paperFrame === 12) crumpleDone = true;
+        if (paperFrame === PAPER_FRAME_COUNT) crumpleDone = true;
       }
       event.preventDefault();
     });
@@ -361,7 +362,7 @@
       tossBall.style.setProperty('top', '70%', 'important');
       tossBall.style.setProperty('width', 'clamp(82px,24vw,126px)', 'important');
       tossBall.style.setProperty('pointer-events', 'auto', 'important');
-      tossBall.src = './assets/paper-12.png';
+      tossBall.src = './assets/paper-ball.png';
       tossDragging = false;
       tossDone = false;
     };
