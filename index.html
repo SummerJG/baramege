@@ -306,7 +306,7 @@
     const tossHeading = document.getElementById('tossHeading');
     const tossAgain = document.getElementById('tossAgain');
     let tossStart = null, tossDragging = false, tossDone = false, tossOffsetY = 0;
-    let tossBallX = 0, tossBallY = 0, tossDragOriginY = 0;
+    let tossBallX = 0, tossBallY = 0, tossDragOriginY = 0, tossMaxPull = 0;
     let tossFlightAnimation = null;
 
     const resetTossBall = () => {
@@ -352,6 +352,7 @@
       tossBallY = ballRect.top + ballRect.height / 2 - spaceRect.top;
       tossStart = { x:event.clientX, y:event.clientY };
       tossDragOriginY = tossBallY;
+      tossMaxPull = 0;
       tossBall.setPointerCapture(event.pointerId);
       tossBall.classList.add('dragging');
       event.preventDefault();
@@ -373,29 +374,41 @@
       tossBall.style.transition = 'none';
       tossBall.style.transform = 'translate(-50%,-50%) scale(' + (1 / stretch) + ',' + stretch + ')';
       tossOffsetY = tossBallY - tossDragOriginY;
+      tossMaxPull = Math.max(tossMaxPull, Math.abs(tossOffsetY));
       event.preventDefault();
     });
-    // 공이 풍경 속 소실점을 향해 멀어지는 모습. 멀어질수록 작아지고, 점이 되기 전에 흐려져 사라진다.
-    // 주의: opacity/transform에 !important를 걸면 이 애니메이션이 무시된다.
-    const buildFlightFrames = stretch => {
+    // 공이 새총처럼 튕겨 나가 풍경 속 소실점으로 멀어지는 모습.
+    // 눌림 → 길게 늘어나며 발사 → 출렁임이 잦아들며 포물선 비행 → 점이 되기 전에 흐려져 사라짐.
+    // power(0~1)는 당긴 정도. 주의: opacity/transform에 !important를 걸면 이 애니메이션이 무시된다.
+    const RECOIL_MS = 90;
+    const buildFlightFrames = (stretch, power, duration) => {
       const width = tossSpace.clientWidth;
       const height = tossSpace.clientHeight;
       const ballSize = tossBall.offsetWidth;
       const toCenterX = width * .5 - tossBallX;
       const toHorizonY = height * .42 - tossBallY;
-      const steps = 48;
+      const lift = height * (.1 + .12 * power);
+      const snap = .22 + .2 * power;
+      const steps = Math.round(duration / 20);
       return Array.from({ length:steps + 1 }, (_, i) => {
-        const t = i / steps;
-        const scale = Math.exp(-4.8 * t);
+        const ms = duration * i / steps;
+        const recoil = Math.min(1, ms / RECOIL_MS);
+        const t = Math.max(0, (ms - RECOIL_MS) / (duration - RECOIL_MS));
+        const scale = Math.exp(-4.1 * (1 - Math.pow(1 - t, 1.3)));
+        const arc = lift * (t / .25) * Math.exp(1 - t / .25) * (1 - t * t);
+        const dip = 14 * (1 + power) * Math.sin(recoil * Math.PI / 2) * Math.max(0, 1 - t * 20);
         const x = toCenterX * (1 - scale);
-        const y = toHorizonY * (1 - scale) - height * 1.5 * t * (1 - t) * scale;
-        const squash = 1 + (stretch - 1) * Math.max(0, 1 - t * 8);
-        const opacity = Math.max(0, Math.min(1, (ballSize * scale - 1.5) / 8));
+        const y = toHorizonY * (1 - scale) - arc + dip;
+        const since = ms - RECOIL_MS;
+        const tall = since < 0
+          ? stretch + (1 - snap - stretch) * recoil
+          : 1 - snap * 1.15 * Math.exp(-since / 230) * Math.cos(since / 70 * Math.PI) + (snap * .15) * Math.exp(-since / 30);
+        const opacity = Math.max(0, Math.min(1, (ballSize * scale - 1.8) / 5));
         return {
-          offset:t,
-          transform:'translate(-50%,-50%) translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + (scale / squash).toFixed(4) + ',' + (scale * squash).toFixed(4) + ') rotate(' + (t * 300).toFixed(1) + 'deg)',
+          offset:i / steps,
+          transform:'translate(-50%,-50%) translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + (scale / tall).toFixed(4) + ',' + (scale * tall).toFixed(4) + ') rotate(' + ((1 - Math.pow(1 - t, 2)) * (400 + 320 * power)).toFixed(1) + 'deg)',
           opacity,
-          filter:'drop-shadow(0 12px 18px rgba(0,0,0,' + (.28 * Math.max(0, 1 - t * 3)).toFixed(3) + '))'
+          filter:'drop-shadow(0 12px 18px rgba(0,0,0,' + (.28 * Math.max(0, 1 - t * 5)).toFixed(3) + '))'
         };
       });
     };
@@ -413,7 +426,9 @@
       tossDone = true;
       tossBall.classList.add('flying');
       const stretch = 1 + Math.min(.18, Math.abs(tossOffsetY) / 1200);
-      tossFlightAnimation = tossBall.animate(buildFlightFrames(stretch), { duration:2600, easing:'linear', fill:'forwards' });
+      const power = Math.min(1, tossMaxPull / (tossSpace.clientHeight * .22));
+      const duration = 2300 + 500 * power;
+      tossFlightAnimation = tossBall.animate(buildFlightFrames(stretch, power, duration), { duration, easing:'linear', fill:'forwards' });
       tossFlightAnimation.onfinish = () => {
         tossBall.style.setProperty('visibility', 'hidden', 'important');
         tossHeading.innerHTML = '<h2>잘 가, 나의 작은 종이공.</h2><p>이제 풍경 속에 내려놓았어요.<br>잠시 이곳에 머물러도 괜찮아요.</p>';
