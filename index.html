@@ -180,7 +180,7 @@
 
   <section class="crumple-screen" id="crumpleScreen" aria-label="종이 구기기">
     <button class="crumple-cancel" id="cancelCrumple" type="button">← 돌아가기</button>
-    <div class="crumple-heading"><h2>종이를 구겨보세요.</h2><p>종이를 한 번 드래그해 보세요.<br>손을 뗄 때마다 다음 모습으로 바뀝니다.</p></div>
+    <div class="crumple-heading"><h2>종이를 구겨보세요.</h2><p>종이를 손가락으로 문질러 보세요.<br>빠르게 문지를수록 더 빨리 구겨져요.</p></div>
     <div class="crumple-stage" id="crumpleStage" aria-label="손가락으로 문질러 구길 수 있는 종이"><div class="crumple-paper" id="crumplePaper"><img class="crumple-paper-sprite" id="crumpleSprite" src="./assets/paper-01.png" alt="구겨지는 종이" draggable="false"></div></div>
     <div class="crumple-foot"><button class="crumple-finish" id="finishCrumple" type="button">구기기를 멈추고 다음으로 →</button></div>
   </section>
@@ -232,6 +232,7 @@
     let paperFrame = 1;
     let rubDistance = 0;
     let lastRubPoint = null;
+    let rubSpeed = 0, lastRubTime = 0, lastFrameTime = 0;
 
     // 구기는 도중에 그림을 불러오느라 버벅이지 않도록, 글을 쓰는 동안 12장을 미리 불러와 둔다.
     let paperFrames = null;
@@ -262,6 +263,8 @@
       crumpleDone = false;
       paperFrame = 1;
       rubDistance = 0;
+      rubSpeed = 0;
+      lastFrameTime = 0;
       lastRubPoint = null;
       updatePaperStage();
       finishCrumple.classList.add('show');
@@ -281,7 +284,7 @@
       rubbing = true;
       dragStart = { x:event.clientX, y:event.clientY };
       lastRubPoint = { x:event.clientX, y:event.clientY };
-      rubDistance = 0;
+      lastRubTime = event.timeStamp;
       crumpleStage.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
@@ -289,11 +292,19 @@
     crumpleStage.addEventListener('pointermove', event => {
       if (!rubbing || crumpleDone || !lastRubPoint) return;
       const step = Math.hypot(event.clientX - lastRubPoint.x, event.clientY - lastRubPoint.y);
-      rubDistance += step;
+      const now = event.timeStamp;
+      const elapsed = Math.max(1, now - lastRubTime);
+      lastRubTime = now;
       lastRubPoint = { x:event.clientX, y:event.clientY };
-      const threshold = Math.max(70, crumplePaper.getBoundingClientRect().width);
-      while (rubDistance >= threshold && paperFrame < 12) {
+      // 손가락 속도(px/ms)에 따라 같은 거리라도 다르게 구겨진다. 천천히 .6배 ~ 빠르게 2.4배.
+      rubSpeed += (step / elapsed - rubSpeed) * Math.min(1, elapsed / 40);
+      const gain = Math.min(2.4, .6 + rubSpeed * 1.1);
+      const threshold = Math.max(60, crumplePaper.offsetWidth * .72);
+      rubDistance = Math.min(threshold * 1.5, rubDistance + step * gain);
+      // 아주 빨라도 구겨지는 과정이 보이도록 장면마다 최소 시간을 둔다.
+      if (rubDistance >= threshold && now - lastFrameTime >= 80) {
         rubDistance -= threshold;
+        lastFrameTime = now;
         paperFrame += 1;
         updatePaperStage();
         if (paperFrame === 12) crumpleDone = true;
@@ -306,7 +317,6 @@
       rubbing = false;
       dragStart = null;
       lastRubPoint = null;
-      if (paperFrame === 10) crumpleDone = true;
       event.preventDefault();
     });
 
