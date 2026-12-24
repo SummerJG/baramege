@@ -186,7 +186,7 @@
   </section>
 
   <section class="toss-screen" id="tossScreen" aria-label="종이공 던지기">
-    <div class="toss-heading" id="tossHeading"><h2>이제 종이공을 던져보세요.</h2><p>종이공을 아래로 당겼다가 위로 던져보세요.<br>아래로 당길수록 탄성이 생겨요.</p></div>
+    <div class="toss-heading" id="tossHeading"><h2>이제 종이공을 던져보세요.</h2><p>종이공을 잡고 움직이다가 위로 던져보세요.<br>던진 쪽으로 멀리 날아가요.</p></div>
     <div class="toss-space" id="tossSpace"><img class="toss-ball" id="tossBall" src="./assets/paper-12.png" alt="작게 구겨진 종이공" draggable="false"></div>
     <div class="toss-foot"><button class="toss-again" id="tossAgain" type="button">처음으로 돌아가기</button></div>
   </section>
@@ -335,8 +335,9 @@
     const tossSpace = document.getElementById('tossSpace');
     const tossHeading = document.getElementById('tossHeading');
     const tossAgain = document.getElementById('tossAgain');
-    let tossStart = null, tossDragging = false, tossDone = false, tossOffsetY = 0;
-    let tossBallX = 0, tossBallY = 0, tossDragOriginY = 0;
+    let tossStart = null, tossDragging = false, tossDone = false;
+    let tossBallX = 0, tossBallY = 0, tossOriginX = 0, tossOriginY = 0, tossLowestY = 0;
+    let tossTrail = [];
     let tossFlightAnimation = null;
 
     const resetTossBall = () => {
@@ -348,14 +349,12 @@
       tossBall.style.setProperty('visibility', 'visible', 'important');
       tossBall.style.setProperty('left', '50%', 'important');
       tossBall.style.setProperty('top', '70%', 'important');
-      tossBall.style.setProperty('transform', 'translate(-50%,-50%)', 'important');
       tossBall.style.setProperty('width', 'clamp(82px,24vw,126px)', 'important');
       tossBall.style.setProperty('pointer-events', 'auto', 'important');
       tossBall.src = './assets/paper-12.png';
       tossDragging = false;
       tossStart = null;
       tossDone = false;
-      tossOffsetY = 0;
     };
 
     finishCrumple.addEventListener('click', () => {
@@ -368,10 +367,9 @@
       resetTossBall();
       tossBallX = tossSpace.clientWidth * .5;
       tossBallY = tossSpace.clientHeight * .7;
-      tossHeading.innerHTML = '<h2>이제 종이공을 던져보세요.</h2><p>종이공을 아래로 당겼다가 위로 던져보세요.<br>아래로 당길수록 탄성이 생겨요.</p>';
+      tossHeading.innerHTML = '<h2>이제 종이공을 던져보세요.</h2><p>종이공을 잡고 움직이다가 위로 던져보세요.<br>던진 쪽으로 멀리 날아가요.</p>';
       tossAgain.classList.remove('show');
       tossDone = false;
-      tossOffsetY = 0;
     });
 
     tossBall.addEventListener('pointerdown', event => {
@@ -382,7 +380,9 @@
       tossBallX = ballRect.left + ballRect.width / 2 - spaceRect.left;
       tossBallY = ballRect.top + ballRect.height / 2 - spaceRect.top;
       tossStart = { x:event.clientX, y:event.clientY };
-      tossDragOriginY = tossBallY;
+      tossOriginX = tossBallX;
+      tossOriginY = tossLowestY = tossBallY;
+      tossTrail = [{ x:event.clientX, y:event.clientY, time:event.timeStamp }];
       tossBall.setPointerCapture(event.pointerId);
       tossBall.classList.add('dragging');
       event.preventDefault();
@@ -400,33 +400,61 @@
       tossStart = { x:event.clientX, y:event.clientY };
       tossBall.style.left = tossBallX + 'px';
       tossBall.style.top = tossBallY + 'px';
-      const stretch = 1 + Math.min(.18, Math.abs(tossBallY - tossDragOriginY) / 1200);
-      tossBall.style.transition = 'none';
-      tossBall.style.transform = 'translate(-50%,-50%) scale(' + (1 / stretch) + ',' + stretch + ')';
-      tossOffsetY = tossBallY - tossDragOriginY;
+      tossLowestY = Math.max(tossLowestY, tossBallY);
+      tossTrail.push({ x:event.clientX, y:event.clientY, time:event.timeStamp });
+      tossTrail = tossTrail.filter(point => event.timeStamp - point.time <= 100);
       event.preventDefault();
     });
+    // 손을 떠난 공이 포물선을 그리며 멀어진다. 정점을 지나 살짝 내려오다가 작은 점이 되어 사라진다.
+    // 주의: opacity/transform에 !important를 걸면 이 애니메이션이 무시된다.
+    const buildFlightFrames = (drift, power) => {
+      const height = tossSpace.clientHeight;
+      const rise = Math.max(height * .22, tossBallY - height * (.31 - .07 * power));
+      const peak = .68;
+      const steps = 60;
+      return Array.from({ length:steps + 1 }, (_, i) => {
+        const t = i / steps;
+        const x = drift * t;
+        const y = -rise * (1 - Math.pow((t - peak) / peak, 2));
+        const scale = Math.pow(.035, Math.pow(t, 1.4));
+        return {
+          offset:t,
+          transform:'translate(-50%,-50%) translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + scale.toFixed(4) + ')',
+          opacity:Math.min(1, (1 - t) / .14),
+          filter:'drop-shadow(0 12px 18px rgba(0,0,0,' + (.28 * Math.max(0, 1 - t * 3)).toFixed(3) + '))'
+        };
+      });
+    };
     const releaseToss = event => {
       if (!tossDragging || !tossStart) return;
       tossDragging = false;
       tossBall.classList.remove('dragging');
       tossStart = null;
-      if (Math.abs(tossOffsetY) < 18) {
-        tossBall.style.transition = 'transform .2s ease';
-        tossBall.style.transform = 'translate(-50%,-50%)';
-        tossOffsetY = 0;
-        return;
-      }
+      const pulledDown = tossBallY - tossOriginY;
+      const movedUp = tossLowestY - tossBallY;
+      // 톡 건드리거나 옆으로만 옮긴 경우에는 던지지 않고 그 자리에 둔다.
+      if (event.type === 'pointercancel' || Math.max(pulledDown, movedUp) < 18) return;
       tossDone = true;
       tossBall.classList.add('flying');
-      const stretch = 1 + Math.min(.18, Math.abs(tossOffsetY) / 1200);
-      tossFlightAnimation = tossBall.animate([
-        { transform:'translate(-50%,-50%) scale(' + (1 / stretch) + ',' + stretch + ')', opacity:1, filter:'drop-shadow(0 12px 18px rgba(0,0,0,.28))' },
-        { offset:.75, opacity:1 },
-        { offset:.96, opacity:0 },
-        { transform:'translate(-50%,-50%) translateY(-63vh) scale(.08)', opacity:0, filter:'drop-shadow(0 1px 2px rgba(0,0,0,.02))' }
-      ], { duration:1600, easing:'cubic-bezier(.25,.46,.45,.94)', fill:'forwards' });
+
+      // 손을 떼기 직전 0.1초의 움직임으로 던진 방향과 세기를 정한다.
+      const recent = tossTrail.filter(point => event.timeStamp - point.time <= 100);
+      const first = recent[0], last = recent[recent.length - 1];
+      const span = recent.length > 1 ? Math.max(16, last.time - first.time) : 0;
+      const speedX = span ? (last.x - first.x) / span : 0;
+      const speedUp = span ? (first.y - last.y) / span : 0;
+      const flicked = speedUp > .15;
+      // 위로 튕기면 손가락 방향으로, 당겼다 놓으면 당긴 반대 방향으로 날아간다.
+      const lean = flicked ? speedX / speedUp : (tossOriginX - tossBallX) / Math.max(40, pulledDown);
+      const width = tossSpace.clientWidth;
+      let drift = Math.max(-1, Math.min(1, lean)) * width * .45;
+      const minDrift = width * .24;
+      if (Math.abs(drift) < minDrift) drift = minDrift * (drift < 0 || (drift === 0 && tossBallX > width * .55) ? -1 : 1);
+      drift = Math.max(width * .08, Math.min(width * .92, tossBallX + drift)) - tossBallX;
+      const power = Math.max(0, Math.min(1, Math.max(speedUp / 2, pulledDown / (tossSpace.clientHeight * .22))));
+      tossFlightAnimation = tossBall.animate(buildFlightFrames(drift, power), { duration:2000, easing:'linear', fill:'forwards' });
       tossFlightAnimation.onfinish = () => {
+        tossBall.style.setProperty('visibility', 'hidden', 'important');
         tossHeading.innerHTML = '<h2>잘 가, 나의 작은 종이공.</h2><p>이제 풍경 속에 내려놓았어요.<br>잠시 이곳에 머물러도 괜찮아요.</p>';
         tossAgain.classList.add('show');
       };
