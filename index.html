@@ -250,9 +250,21 @@
       });
     };
 
+    // 구기기의 마지막 공이 화면 크기와 상관없이 던지기 공과 같은 크기가 되도록 13~15번 그림의 크기를 맞춘다.
+    // 던지기 공의 폭은 .toss-ball의 clamp(82px,24vw,126px)와 같아야 한다.
+    const LAST_FRAME_RATIO = 93.6 / 288.6; // 15번 그림 안에서 이미 줄어들어 있는 비율
+    const fitSmallBall = image => {
+      const smallStep = Math.max(0, paperFrame - 12) / (PAPER_FRAME_COUNT - 12);
+      const tossWidth = Math.max(82, Math.min(126, window.innerWidth * .24));
+      const paperWidth = crumplePaper.offsetWidth;
+      const fit = smallStep && paperWidth ? Math.pow(tossWidth / paperWidth / LAST_FRAME_RATIO, smallStep) : 1;
+      image.style.transform = fit === 1 ? '' : 'scale(' + fit.toFixed(4) + ')';
+    };
+
     const updatePaperStage = () => {
       loadPaperFrames();
       const next = paperFrames[paperFrame - 1];
+      fitSmallBall(next);
       if (next === crumpleSprite) return;
       crumpleSprite.replaceWith(next);
       crumpleSprite = next;
