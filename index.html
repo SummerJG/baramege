@@ -44,13 +44,13 @@
     }
     .scene::before {
       content: "";
-      position: absolute; inset: 0; z-index: -2;
+      position: absolute; inset: 0 -14%; z-index: -2; /* 옆으로 흘러도 빈 곳이 보이지 않게 양옆을 넓혀 둔다 */
       background-image: var(--scene-image);
       background-size: cover;
       background-position: center 54%;
-      transform: scale(1.025);
+      transform: scale(1.06);
       transition: opacity .7s ease, background-image .7s ease;
-      animation: breathe 24s ease-in-out infinite alternate;
+      animation: breathe 16s ease-in-out -8s infinite alternate;
     }
     .scene::after {
       content: "";
@@ -61,7 +61,8 @@
     }
     /* 다른 화면에 완전히 가려진 동안에는 풍경 움직임을 멈춰 부담을 줄인다. */
     body:has(.crumple-screen.open, .toss-screen.open) .scene::before { animation-play-state:paused !important; }
-    @keyframes breathe { from { transform: scale(1.025) translateY(0); } to { transform: scale(1.085) translateY(-.5%); } }
+    @keyframes breathe { from { transform: translate3d(-8%,0,0) scale(1.02); } to { transform: translate3d(8%,0,0) scale(1.1); } }
+    .scene.still::before { animation-play-state:paused; }
     .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; }
     .brand { display:flex; align-items:center; gap:11px; font-size:15px; letter-spacing:.16em; font-weight:600; }
     .brand-mark { width:30px; height:30px; border:1px solid rgba(255,255,255,.7); border-radius:50%; display:grid; place-items:center; font-family:Georgia,serif; font-size:17px; font-weight:400; }
@@ -137,7 +138,7 @@
       .bottom-note { max-width:190px; line-height:1.6; }
       .scene-switch button { padding:8px 11px; }
     }
-    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } .scene::before { animation-duration:18s !important; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } .scene::before { animation-duration:16s !important; } }
   </style>
 </head>
 <body>
@@ -510,10 +511,6 @@
       event.currentTarget.setAttribute('aria-pressed', String(!enabled));
       event.currentTarget.textContent = enabled ? '풍경 움직임 꺼짐' : '풍경 움직임 켜짐';
       scene.classList.toggle('still', enabled);
-      const style = document.getElementById('motion-style') || document.createElement('style');
-      style.id = 'motion-style';
-      style.textContent = enabled ? '.scene::before{animation-play-state:paused!important}' : '.scene::before{animation-duration:18s!important;animation-play-state:running!important}';
-      document.head.appendChild(style);
     });
   </script>
 </body>
